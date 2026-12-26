@@ -22,6 +22,19 @@ mkdir -p /etc/flatpak/remotes.d
 curl -fsSL --retry 3 https://dl.flathub.org/repo/flathub.flatpakrepo -o /etc/flatpak/remotes.d/flathub.flatpakrepo
 grep -q GPGKey /etc/flatpak/remotes.d/flathub.flatpakrepo
 
+# Installer: Dotos look, and only our "Install Dotos" in the menus
+if [ -f /etc/calamares/settings.conf ]; then
+    sed -i 's/^branding:.*/branding: dotos/' /etc/calamares/settings.conf
+fi
+# the live user to take away on the installed system
+[ -f /etc/calamares/modules/removeuser.conf ] && sed -i 's/^username:.*/username: dotos/' /etc/calamares/modules/removeuser.conf || true
+for f in /usr/share/applications/*calamares*.desktop /usr/share/applications/install-debian.desktop; do
+    [ -f "$f" ] && ! grep -q '^NoDisplay=true' "$f" && sed -i 's/^\[Desktop Entry\]$/[Desktop Entry]\nNoDisplay=true/' "$f" || true
+done
+
+# Updates install by themselves once Dotos is on a disk (apt, and Flatpak apps; snaps update on their own)
+systemctl enable dotos-flatpak-update.timer
+
 fc-cache -f
 plymouth-set-default-theme dotos
 update-initramfs -u -k all

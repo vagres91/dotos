@@ -1,3 +1,11 @@
 [kwin]
 Switch One Desktop to the Left=Ctrl+Alt+Left\tMeta+Ctrl+Left,Meta+Ctrl+Left,Switch One Desktop to the Left
 Switch One Desktop to the Right=Ctrl+Alt+Right\tMeta+Ctrl+Right,Meta+Ctrl+Right,Switch One Desktop to the Right
+
+# Screenshots, the same keys as on other Linux desktops
+[services][org.kde.spectacle.desktop]
+_launch=Print
+FullScreenScreenShot=Shift+Print
+ActiveWindowScreenShot=Meta+Print
+RectangularRegionScreenShot=Meta+Shift+Print\tMeta+Shift+S
+RecordRegion=Meta+Shift+R

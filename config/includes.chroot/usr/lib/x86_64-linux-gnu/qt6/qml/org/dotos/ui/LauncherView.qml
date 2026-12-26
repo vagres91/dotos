@@ -5,6 +5,7 @@ import "Apps.js" as Apps
 Rectangle {
     id: view
     property string userName: "vagres"
+    property bool live: false   // shows "Install Dotos"
     signal launch(var app)
     signal lock()
     signal restart()
@@ -19,7 +20,7 @@ Rectangle {
 
     function focusInput() { find.forceActiveFocus(); find.text = ""; greet.text = Apps.greeting(); }
 
-    readonly property var shown: Apps.LIST.filter(a => a.name.toLowerCase().indexOf(find.text.trim().toLowerCase()) >= 0)
+    readonly property var shown: Apps.LIST.filter(a => (!a.live || view.live) && a.name.toLowerCase().indexOf(find.text.trim().toLowerCase()) >= 0)
 
     Column {
         id: col

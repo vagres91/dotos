@@ -21,6 +21,12 @@ PlasmoidItem {
     TaskManager.ActivityInfo { id: activities }
     Sessions.SessionManagement { id: session }
     property string userName: ""
+    property bool live: false
+    P5Support.DataSource {
+        engine: "executable"
+        connectedSources: ["test -x /usr/bin/calamares && echo live"]
+        onNewData: (source, data) => { root.live = (data["stdout"] || "").trim() === "live"; disconnectSource(source); }
+    }
     P5Support.DataSource {
         id: whoami
         engine: "executable"
@@ -117,6 +123,7 @@ PlasmoidItem {
         mainItem: LauncherView {
             id: launcher
             userName: root.userName
+            live: root.live
             Keys.onEscapePressed: win.visible = false
             onLaunch: (app) => { win.visible = false; runner.connectSource(Apps.command(app)); }
             onLock: { win.visible = false; session.lock(); }

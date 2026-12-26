@@ -14,7 +14,9 @@ var LIST = [
     { id: "store", name: "Store", c: "#e2449a", on: "#ffffff", icon: "bag", desktop: "dotbase-store" },
     { id: "files", name: "Files", c: "#ecedf2", on: "#0a0b0f", icon: "folder", desktop: "org.kde.dolphin", sys: true },
     { id: "term", name: "Terminal", c: "#ecedf2", on: "#0a0b0f", icon: "terminal", desktop: "org.kde.konsole", sys: true },
-    { id: "settings", name: "Settings", c: "#ecedf2", on: "#0a0b0f", icon: "settings", desktop: "systemsettings", sys: true }
+    { id: "settings", name: "Settings", c: "#ecedf2", on: "#0a0b0f", icon: "settings", desktop: "systemsettings", sys: true },
+    // only on the live system (USB / ISO): the installer
+    { id: "install", name: "Install Dotos", c: "#ecedf2", on: "#0a0b0f", icon: "download", desktop: "dotos-install", sys: true, live: true }
 ];
 
 function byId(id) {
@@ -39,7 +41,7 @@ function find(key) {
 
 // The command that starts an app from its .desktop file
 function command(a) {
-    var dir = a.desktop.indexOf("dotbase-") === 0 || a.desktop === "dotos-surf" ? "/usr/local/share/applications/" : "/usr/share/applications/";
+    var dir = a.desktop.indexOf("dotbase-") === 0 || a.desktop.indexOf("dotos-") === 0 ? "/usr/local/share/applications/" : "/usr/share/applications/";
     return "gio launch " + dir + a.desktop + ".desktop";
 }
 

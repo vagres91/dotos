@@ -1,0 +1,6 @@
+# Screenshots are saved in Pictures/Screenshots (Spectacle default) and copied, ready to paste.
+[General]
+autoSaveImage=true
+clipboardGroup=PostScreenshotCopyImage
+launchAction=UseLastUsedCapturemode
+

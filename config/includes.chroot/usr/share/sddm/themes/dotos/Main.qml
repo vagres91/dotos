@@ -92,7 +92,7 @@ Rectangle {
                 passwordCharacter: "•"
                 clip: true
                 focus: true
-                Text { visible: !pw.text; text: "Just press Enter"; font: pw.font; color: Theme.ash }
+                Text { visible: !pw.text; text: config.placeholder || "Password"; font: pw.font; color: Theme.ash }
                 onAccepted: root.login()
                 Component.onCompleted: forceActiveFocus()
             }
@@ -108,6 +108,7 @@ Rectangle {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
+            visible: text !== ""
             text: root.failed ? "That password did not work. Try again." : config.note
             font.family: Theme.font; font.pixelSize: 14
             color: Theme.haze

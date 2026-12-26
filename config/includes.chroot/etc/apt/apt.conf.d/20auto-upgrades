@@ -1,0 +1,4 @@
+// Dotos updates itself: package lists every day, then the updates are installed in the background.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";

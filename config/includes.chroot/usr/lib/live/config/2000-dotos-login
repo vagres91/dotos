@@ -1,9 +1,13 @@
 #!/bin/sh
 # Live system: the dotos user has no password, so the login screen opens with Enter.
 # Runs after live-config has made the user (and given it the password "live").
-passwd -d dotos >/dev/null 2>&1 || true
+passwd -d dotos >/dev/null 2>&1 || # The login screen says so
+printf '[General]\nnote=No password on the live system\nplaceholder=Just press Enter\n' > /usr/share/sddm/themes/dotos/theme.conf.user
+true
 # No automatic login: the Dotos login screen shows first.
 for f in /etc/sddm.conf /etc/sddm.conf.d/*.conf; do
     [ -f "$f" ] && sed -i '/^\[Autologin\]/,/^\[/{/^User=/d;/^Session=/d}' "$f"
 done
+# The login screen says so
+printf '[General]\nnote=No password on the live system\nplaceholder=Just press Enter\n' > /usr/share/sddm/themes/dotos/theme.conf.user
 true

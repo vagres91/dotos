@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install Dotos
+Comment=Put Dotos on this computer's disk
+TryExec=calamares
+Exec=sh -c "sudo -E calamares"
+Icon=dotos-install
+Terminal=false
+Categories=System;
+Keywords=install;installer;disk;calamares;

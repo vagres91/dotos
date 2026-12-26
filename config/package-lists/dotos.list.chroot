@@ -109,3 +109,10 @@ python3-pyqt6.qtwebengine
 
 # Built in for people who write code: Git (Kate is the code editor)
 git
+
+# Installer, updates, backup
+calamares
+calamares-settings-debian
+unattended-upgrades
+timeshift
+rsync

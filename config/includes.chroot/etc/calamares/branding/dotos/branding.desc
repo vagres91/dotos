@@ -1,0 +1,37 @@
+# Dotos look for the installer (Calamares)
+---
+componentName: dotos
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1000px,660px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName: Dotos
+    shortProductName: Dotos
+    version: 0.2
+    shortVersion: 0.2
+    versionedName: Dotos 0.2
+    shortVersionedName: Dotos 0.2
+    bootloaderEntryName: Dotos
+    productUrl: https://github.com/vagres91
+    supportUrl: https://github.com/vagres91
+    knownIssuesUrl: https://github.com/vagres91
+    releaseNotesUrl: https://github.com/vagres91
+
+images:
+    productLogo: "logo.png"
+    productIcon: "logo.png"
+    productWelcome: "welcome.png"
+
+slideshow: "show.qml"
+slideshowAPI: 2
+
+style:
+    SidebarBackground: "#07080b"
+    SidebarText: "#9a9fb0"
+    SidebarTextCurrent: "#ecedf2"
+    SidebarBackgroundCurrent: "#1d212b"

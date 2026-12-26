@@ -69,4 +69,8 @@ const box = (w, h) => `<div style="width:${w}px;height:${h}px;border-radius:${s}
 const W = s + 20 + dot, H = 2 * s + mid;
 const parts = { nw: [0, 0, s, s], n: [s, 0, 20, s], ne: [W - dot, 0, dot, s], w: [0, s, s, mid], c: [s, s, 20, mid], e: [W - dot, s, dot, mid], sw: [0, s + mid, s, s], s: [s, s + mid, 20, s], se: [W - dot, s + mid, dot, s] };
 for (const [k, [x, y, w, h]] of Object.entries(parts)) await draw(`${grub}select_${k}.png`, w, h, `<div style="position:absolute;left:${-x}px;top:${-y}px">${box(W, H)}</div>`);
+// Installer (Calamares) pictures
+const cal = 'etc/calamares/branding/dotos/';
+await draw(cal + 'logo.png', 256, 256, `<img src="${logo}" style="width:220px;margin:18px">`);
+await draw(cal + 'welcome.png', 640, 200, `${fonts}<div style="display:flex;flex-direction:column;align-items:center;padding-top:10px"><img src="${logo}" style="width:84px;height:84px;object-fit:contain;margin-bottom:16px"><h1 style="font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:50px;white-space:nowrap">Welcome to Dotos<i style="color:#6d7284;font-style:normal">.</i></h1></div>`);
 await browser.close();
