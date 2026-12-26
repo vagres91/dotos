@@ -51,8 +51,22 @@ PlasmoidItem {
         virtualDesktop: desktops.currentDesktop
         activity: activities.currentActivity
         filterByActivity: true
-        launcherList: Plasmoid.configuration.launchers
-        onLauncherListChanged: Plasmoid.configuration.launchers = launcherList
+        // Like Plasma's own task manager: fill the pins once at start, and only then
+        // hand the model to the dock. A binding here let an early empty list get
+        // written back to the config, which left the dock with no pins.
+        onLauncherListChanged: if (root.ready) Plasmoid.configuration.launchers = launcherList
+        Component.onCompleted: {
+            launcherList = Plasmoid.configuration.launchers;
+            root.ready = true;
+        }
+    }
+    property bool ready: false
+    Connections {
+        target: Plasmoid.configuration
+        function onLaunchersChanged() {
+            if (tasks.launcherList.join() !== Plasmoid.configuration.launchers.join())
+                tasks.launcherList = Plasmoid.configuration.launchers;
+        }
     }
 
     function click(i) {
@@ -103,7 +117,7 @@ PlasmoidItem {
             id: dock
             x: 10
             anchors.verticalCenter: parent.verticalCenter
-            tasks: tasks
+            tasks: root.ready ? tasks : null
             startOpen: win.visible
             iconFallback: Component { Kirigami.Icon {} }
             onStartClicked: root.toggleLauncher()
