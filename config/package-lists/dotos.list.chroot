@@ -106,3 +106,6 @@ qml6-module-qtqml-workerscript
 qml6-module-qtwebengine
 python3-pyqt6
 python3-pyqt6.qtwebengine
+
+# Built in for people who write code: Git (Kate is the code editor)
+git
