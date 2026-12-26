@@ -15,6 +15,8 @@ say "SIZES: $(dpkg-query -Wf '${Installed-Size} ${Package}\n' | sort -rn | head 
 say "PLASMA CPU: $(top -b -n2 -d5 | grep -E 'plasmashell|kwin_wayland' | tail -3 | awk '{print $12, $9}' | tr '\n' ';')"
 say "PLASMA LOG: $(journalctl --user -b -q --no-pager 2>/dev/null | grep -iE 'dotos|qml.*(error|cannot|not installed)' | tail -10 | cut -c1-300 | tr '\n' '|')"
 say "XDG: shell=$XDG_DATA_DIRS plasma=$(tr '\0' '\n' </proc/$(pgrep -x plasmashell | head -1)/environ 2>/dev/null | grep ^XDG_DATA_DIRS)"
+say "DOCK LOG: $(journalctl --user -b -q --no-pager 2>/dev/null | grep -E 'dotos dock|org.dotos.dock' | tail -5 | cut -c1-400 | tr '\n' '|')"
+say "PANELS: $(dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript string:'var s=""; panels().forEach(function(p){ s+=p.location+" len="+p.length+" min="+p.minimumLength+" max="+p.maximumLength+" w="+p.widgets().map(function(w){return w.type}).join(",")+"; " }); print(s)' 2>&1 | tail -1 | cut -c1-400)"
 say "DOCK PINS: $(grep -h launchers ~/.config/plasma-org.kde.plasma.desktop-appletsrc 2>/dev/null | tr '\n' ';')"
 say "SHORTCUTS: $(grep -h -A2 -E 'dotos-(terminal|shot)' ~/.config/kglobalshortcutsrc 2>/dev/null | tr '\n' ';')"
 say "KSERVICE: $(ls ~/.cache/ksycoca6* 2>/dev/null | head -2 | tr '\n' ' ') $(strings ~/.cache/ksycoca6_* 2>/dev/null | grep -c 'dotos-files.desktop')"

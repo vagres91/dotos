@@ -40,7 +40,7 @@ PlasmoidItem {
     }
 
     TaskManager.TasksModel {
-        id: tasks
+        id: taskModel
         groupMode: TaskManager.TasksModel.GroupApplications
         groupInline: false
         separateLaunchers: false
@@ -61,37 +61,45 @@ PlasmoidItem {
         }
     }
     property bool ready: false
+    // One line in the journal so a VM test can tell why the dock looks the way it does
+    Timer {
+        interval: 8000; running: true
+        onTriggered: console.log("dotos dock: rows=" + taskModel.count + " ready=" + root.ready
+            + " launchers=" + taskModel.launcherList.join(";") + " config=" + Plasmoid.configuration.launchers
+            + " size=" + root.width + "x" + root.height + " dock=" + root.dockHeight)
+    }
+    property real dockHeight: 0
     Connections {
         target: Plasmoid.configuration
         function onLaunchersChanged() {
-            if (tasks.launcherList.join() !== Plasmoid.configuration.launchers.join())
-                tasks.launcherList = Plasmoid.configuration.launchers;
+            if (taskModel.launcherList.join() !== Plasmoid.configuration.launchers.join())
+                taskModel.launcherList = Plasmoid.configuration.launchers;
         }
     }
 
     function click(i) {
-        const idx = tasks.makeModelIndex(i);
-        const isWindow = tasks.data(idx, TaskManager.AbstractTasksModel.IsWindow);
-        const isActive = tasks.data(idx, TaskManager.AbstractTasksModel.IsActive);
+        const idx = taskModel.makeModelIndex(i);
+        const isWindow = taskModel.data(idx, TaskManager.AbstractTasksModel.IsWindow);
+        const isActive = taskModel.data(idx, TaskManager.AbstractTasksModel.IsActive);
         if (isWindow && isActive)
-            tasks.requestToggleMinimized(idx);
+            taskModel.requestToggleMinimized(idx);
         else
-            tasks.requestActivate(idx);
+            taskModel.requestActivate(idx);
     }
 
     Component { id: menuComponent; PlasmaExtras.Menu { placement: PlasmaExtras.Menu.RightPosedTopAlignedPopup } }
     Component { id: itemComponent; PlasmaExtras.MenuItem {} }
     function taskMenu(i, item) {
-        const idx = tasks.makeModelIndex(i);
-        const url = tasks.data(idx, TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon);
-        const pinned = url && tasks.launcherPosition(url) >= 0;
-        const isWindow = tasks.data(idx, TaskManager.AbstractTasksModel.IsWindow);
+        const idx = taskModel.makeModelIndex(i);
+        const url = taskModel.data(idx, TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon);
+        const pinned = url && taskModel.launcherPosition(url) >= 0;
+        const isWindow = taskModel.data(idx, TaskManager.AbstractTasksModel.IsWindow);
         const m = menuComponent.createObject(root, { visualParent: item });
         const add = (text, icon, fn) => { const mi = itemComponent.createObject(m, { text: text, icon: icon }); mi.clicked.connect(fn); m.addMenuItem(mi); };
-        add("New window", "window-new", () => tasks.requestNewInstance(idx));
+        add("New window", "window-new", () => taskModel.requestNewInstance(idx));
         if (url) add(pinned ? "Unpin from dock" : "Pin to dock", pinned ? "window-unpin" : "window-pin",
-                     () => pinned ? tasks.requestRemoveLauncher(url) : tasks.requestAddLauncher(url));
-        if (isWindow) add("Close", "window-close", () => tasks.requestClose(idx));
+                     () => pinned ? taskModel.requestRemoveLauncher(url) : taskModel.requestAddLauncher(url));
+        if (isWindow) add("Close", "window-close", () => taskModel.requestClose(idx));
         m.statusChanged.connect(() => { if (m.status === PlasmaExtras.Menu.Closed) m.destroy(); });
         m.openRelative();
     }
@@ -112,12 +120,14 @@ PlasmoidItem {
         Layout.preferredWidth: 74
         Layout.minimumHeight: dock.height
         Layout.preferredHeight: dock.height
-        Layout.maximumHeight: dock.height
+        Layout.maximumHeight: Infinity
+        Layout.fillHeight: true
         DockView {
             id: dock
+            onHeightChanged: root.dockHeight = height
             x: 10
             anchors.verticalCenter: parent.verticalCenter
-            tasks: root.ready ? tasks : null
+            tasks: root.ready ? taskModel : null
             startOpen: win.visible
             iconFallback: Component { Kirigami.Icon {} }
             onStartClicked: root.toggleLauncher()

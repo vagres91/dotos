@@ -30,5 +30,7 @@ dock.location = "left";
 dock.height = 74;
 dock.floating = false;
 dock.alignment = "center";
-dock.lengthMode = "fit";
+// The panel spans the whole edge (it is see-through) and the dock centres itself in it,
+// so the pins never fall outside a panel that guessed its length too short.
+dock.lengthMode = "fill";
 dock.addWidget("org.dotos.dock");
