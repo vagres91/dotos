@@ -1,0 +1,9 @@
+#!/bin/sh
+# The installer copies the system with rsync. On the live system, run it gently:
+# lowest CPU and disk priority and at most about 80 MB/s, so the computer (and the
+# one a virtual machine runs on) stays usable while Dotos installs.
+# On an installed Dotos this is plain rsync.
+if [ -d /run/live/medium ]; then
+    exec nice -n 19 ionice -c 2 -n 7 /usr/bin/rsync --bwlimit=80000 "$@"
+fi
+exec /usr/bin/rsync "$@"

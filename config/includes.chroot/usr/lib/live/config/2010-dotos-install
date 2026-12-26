@@ -1,0 +1,6 @@
+#!/bin/sh
+# Live system only: the installer copies about 10 GB to the disk. Without limits the
+# kernel gathers gigabytes of unwritten data and then writes it all at once, which can
+# freeze a virtual machine and the computer it runs on. Write in small steady pieces.
+sysctl -q -w vm.dirty_background_bytes=16777216 vm.dirty_bytes=67108864 vm.swappiness=10 || true
+true

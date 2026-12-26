@@ -47,6 +47,42 @@ fi
 for f in /usr/share/applications/*calamares*.desktop /usr/share/applications/install-debian.desktop; do
     [ -f "$f" ] && ! grep -q '^NoDisplay=true' "$f" && sed -i 's/^\[Desktop Entry\]$/[Desktop Entry]\nNoDisplay=true/' "$f" || true
 done
+# Users page: any password the person picks is fine. Debian's file checks words
+# against a cracklib dictionary, and without one every password failed.
+if [ -d /etc/calamares/modules ]; then
+cat > /etc/calamares/modules/users.conf <<'CONF'
+---
+defaultGroups:
+    - cdrom
+    - floppy
+    - sudo
+    - audio
+    - dip
+    - video
+    - plugdev
+    - users
+    - netdev
+    - lpadmin
+    - scanner
+    - bluetooth
+autologinGroup: autologin
+doAutologin: false
+sudoersGroup: sudo
+setRootPassword: false
+doReusePassword: true
+passwordRequirements:
+    nonempty: true
+allowWeakPasswords: true
+allowWeakPasswordsDefault: true
+userShell: /bin/bash
+CONF
+fi
+# Dotos fits in about 10 GB, so a 20 GB disk is enough (Debian asks for more)
+[ -f /etc/calamares/modules/welcome.conf ] && sed -i -E 's/^( *requiredStorage:).*/\1 12/' /etc/calamares/modules/welcome.conf || true
+# The installer's name is "Install Dotos" everywhere (menu bar, window list)
+for f in /usr/share/applications/*calamares*.desktop /usr/share/applications/install-debian.desktop; do
+    [ -f "$f" ] && sed -i -E -e 's/^Name(\[[^]]*\])?=.*/Name\1=Install Dotos/' -e 's/^GenericName(\[[^]]*\])?=.*/GenericName\1=Install Dotos/' -e 's/^Comment(\[[^]]*\])?=.*/Comment\1=Put Dotos on this computer/' "$f" || true
+done
 # No "Install Debian" icon on the live desktop: the install door is in the launcher.
 rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop /usr/bin/add-calamares-desktop-icon || true
 find /etc/skel -name 'install-debian.desktop' -delete || true

@@ -112,6 +112,8 @@ calamares-settings-debian
 unattended-upgrades
 timeshift
 rsync
+squashfs-tools
+cracklib-runtime
 
 # The built-in Dotos apps (Files, Settings, Terminal, Code, Photos, Archive, Screenshot): QML on PyQt6
 qml6-module-qtquick-controls
