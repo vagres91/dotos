@@ -14,7 +14,7 @@ lb config \
   --binary-images iso-hybrid --bootloaders "grub-pc grub-efi" --memtest none \
   --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 15 \
   --iso-application Dotos --iso-volume DOTOS --iso-publisher Dotos --image-name dotos \
-  --bootappend-live "boot=live components quiet splash username=dotos hostname=dotos user-fullname=Dotos"
+  --bootappend-live "boot=live components quiet splash username=dotos hostname=dotos user-fullname=Dotos user-default-groups=audio,cdrom,dip,floppy,video,plugdev,netdev,bluetooth,sudo"
 
 # Boot menu: Debian's files with the Dotos theme on top.
 theme=config/includes.chroot/usr/share/grub/themes/dotos

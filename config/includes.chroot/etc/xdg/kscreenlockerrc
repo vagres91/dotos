@@ -1,2 +1,7 @@
+# No automatic lock: a live system user should never be locked out.
+[Daemon]
+Autolock=false
+LockOnResume=false
+
 [Greeter][Wallpaper][org.kde.image][General]
 Image=file:///usr/share/wallpapers/Dotos/
