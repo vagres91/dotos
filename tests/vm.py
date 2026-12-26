@@ -52,6 +52,10 @@ if mode == "uefi":
     click(1880, 17); time.sleep(3); shot("calendar"); key("esc"); time.sleep(1)
     key("ctrl", "alt", "t"); time.sleep(8); shot("terminal")
     typ("sudo mount -L DOTOSTEST /mnt; bash /mnt/guest.sh\n")
+    time.sleep(25)
+    if "BEGIN" not in log():   # no terminal window: run it from a text console instead
+        key("ctrl", "alt", "f3"); time.sleep(4); typ("dotos\n"); time.sleep(4); typ("\n"); time.sleep(3)
+        typ("sudo mount -L DOTOSTEST /mnt; bash /mnt/fromtty.sh\n"); time.sleep(15)
     seen, end = set(), time.time() + 420
     while time.time() < end and "END" not in log().splitlines():
         for n in re.findall(r"^SHOT (\w+)", log(), re.M):

@@ -29,7 +29,7 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -yq qemu-system-x86 qemu-system-gui ovmf ffmpeg genisoimage
           sudo chmod 666 /dev/kvm || true
-          mkdir -p /tmp/t && cp tests/guest.sh /tmp/t/
+          mkdir -p /tmp/t && cp tests/guest.sh tests/fromtty.sh /tmp/t/
           ffmpeg -loglevel error -f lavfi -i sine=440:d=60 -metadata title="Test song" -metadata artist="Dotos" /tmp/t/song.mp3
           ffmpeg -loglevel error -f lavfi -i testsrc=d=60:s=1280x720:r=30 -f lavfi -i sine=330:d=60 -pix_fmt yuv420p -c:v libx264 -c:a aac /tmp/t/film.mp4
           genisoimage -quiet -J -R -V DOTOSTEST -o /tmp/dotostest.iso /tmp/t

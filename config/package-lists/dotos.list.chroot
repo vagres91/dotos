@@ -100,6 +100,7 @@ qml6-module-qtquick-shapes
 qml6-module-qtqml-workerscript
 qml6-module-qtwebengine
 python3-pyqt6
+python3-pyqt6.qtquick
 python3-pyqt6.qtwebengine
 
 # Built in for people who write code: Git (Code, the Dotos app, is the editor)
