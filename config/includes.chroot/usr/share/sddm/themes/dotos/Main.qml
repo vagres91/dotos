@@ -26,6 +26,15 @@ Rectangle {
 
     Timer { interval: 1000; running: true; repeat: true; onTriggered: root.now = new Date() }
 
+    // The dot of the logo follows the pointer
+    MouseArea {
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
+        onPositionChanged: (m) => eye.pointer = eye.mapFromItem(root, m.x, m.y)
+        onExited: eye.pointer = null
+    }
+
     // Wallpaper: the moving Orbit, covering the screen
     Item {
         anchors.fill: parent
@@ -68,7 +77,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 76; height: 76; radius: 38
             color: Theme.ink
-            Logo { dark: true; size: 46; anchors.centerIn: parent }
+            EyeLogo { id: eye; size: 46; color: Theme.night; anchors.centerIn: parent }
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
