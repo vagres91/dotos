@@ -75,7 +75,21 @@ Window {
     }
     function use(p) { const t = tabs[tabAt]; const a = p === right ? 1 : 0; if (t.a !== a) { t.a = a; tabs = tabs.slice(); paneChanged(); } }
     function paneChanged() { Qt.callLater(bump); }
-    function bump() { tick++; }
+    property string statusText: ""
+    property var selNow: []
+    property string freeNow: ""
+    function bump() { tick++; selNow = cur.picked(); freeNow = cur.inTrash ? "" : Sys.space(cur.path).free; statusText = statusLine(); }
+    function statusLine() {
+                const L = cur.entries, s = cur.picked();
+                const n = (k, a) => k ? k + " " + a + (k === 1 ? "" : "s") : "";
+                if (s.length === 1) return s[0].name + ", " + (s[0].dir ? "folder" : s[0].sizeText);
+                if (s.length) return s.length + " selected";
+                const d = L.filter(e => e.dir).length;
+                const t = [n(d, "folder"), n(L.length - d, "file")].filter(x => x).join(", ") || "Empty";
+                if (cur.inTrash) return t;
+                const sp = Sys.space(cur.path);
+                return t + (sp.free ? "  ·  " + sp.free + " free" : "");
+    }
     function refresh() { left.reload(); if (split) right.reload(); }
     function toast(s) { toastBox.show(s); }
     function forceKeys() { keys.forceActiveFocus(); }
@@ -485,7 +499,7 @@ Window {
             height: parent.height
             color: "transparent"
             Rectangle { width: 1; height: parent.height; color: Pal.seam2 }
-            readonly property var sel: { app.tick; return app.cur.picked(); }
+            readonly property var sel: app.selNow
             readonly property var one: sel.length === 1 ? sel[0] : null
             Column {
                 x: 14; y: 22
@@ -497,7 +511,7 @@ Window {
                     text: info.one ? info.one.name : info.sel.length ? info.sel.length + " selected" : app.cur.title(app.cur.path) }
                 Repeater {
                     model: info.one ? [info.one.kindName, info.one.sizeText, info.one.timeText].concat(info.one.from ? ["From " + info.one.from.replace(Sys.home, "~")] : [])
-                         : [app.cur.entries.length + " inside"].concat(app.cur.inTrash ? [] : [Sys.space(app.cur.path).free + " free"])
+                         : [app.cur.entries.length + " inside"].concat(app.freeNow ? [app.freeNow + " free"] : [])
                     delegate: Text { required property var modelData; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WrapAnywhere; text: modelData; font.family: Pal.font; font.pixelSize: 14; color: Pal.haze }
                 }
             }
@@ -519,18 +533,7 @@ Window {
             elide: Text.ElideRight
             font.family: Pal.font; font.pixelSize: 13
             color: Pal.haze
-            text: {
-                app.tick;
-                const L = app.cur.entries, s = app.cur.picked();
-                const n = (k, a) => k ? k + " " + a + (k === 1 ? "" : "s") : "";
-                if (s.length === 1) return s[0].name + ", " + (s[0].dir ? "folder" : s[0].sizeText);
-                if (s.length) return s.length + " selected";
-                const d = L.filter(e => e.dir).length;
-                const t = [n(d, "folder"), n(L.length - d, "file")].filter(x => x).join(", ") || "Empty";
-                if (app.cur.inTrash) return t;
-                const sp = Sys.space(app.cur.path);
-                return t + (sp.free ? "  ·  " + sp.free + " free" : "");
-            }
+            text: app.statusText
         }
         Range {
             anchors.right: parent.right; anchors.rightMargin: 14
