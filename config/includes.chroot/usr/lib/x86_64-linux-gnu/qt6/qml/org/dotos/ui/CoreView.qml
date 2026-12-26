@@ -56,9 +56,8 @@ Rectangle {
         Logo {
             id: mark
             x: 20
-            size: 32
+            size: 30
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 2
         }
         TextInput {
             id: input

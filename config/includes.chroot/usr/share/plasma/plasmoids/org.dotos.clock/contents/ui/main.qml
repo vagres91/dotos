@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.plasma5support as P5Support
 import org.dotos.ui
 
 PlasmoidItem {
@@ -12,6 +13,12 @@ PlasmoidItem {
     preferredRepresentation: compactRepresentation
     toolTipMainText: Qt.locale("en_GB").toString(now, "dddd d MMMM yyyy")
     toolTipSubText: ""
+
+    P5Support.DataSource {
+        id: runner
+        engine: "executable"
+        onNewData: (source) => disconnectSource(source)
+    }
 
     Timer {
         interval: 1000
@@ -43,6 +50,7 @@ PlasmoidItem {
     }
 
     fullRepresentation: CalendarView {
+        onOpenCalendar: { root.expanded = false; runner.connectSource(Apps.command(Apps.byId("calendar"))); }
         Layout.minimumWidth: width
         Layout.maximumWidth: width
         Layout.minimumHeight: height

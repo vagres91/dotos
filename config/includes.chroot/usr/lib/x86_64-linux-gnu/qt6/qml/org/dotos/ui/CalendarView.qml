@@ -4,6 +4,7 @@ import QtQuick
 Item {
     id: cal
     property date shown: new Date()
+    signal openCalendar()
     readonly property date today: new Date()
     width: 310
     height: col.implicitHeight + 36
@@ -64,6 +65,17 @@ Item {
                 Text { text: Qt.locale("en_GB").toString(cal.today, "dddd d MMMM"); font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Bold; color: Theme.ink }
                 Text { text: "Nothing planned"; font.family: Theme.font; font.pixelSize: 14; color: Theme.haze }
             }
+        }
+        Rectangle {
+            width: parent.width; height: 38; radius: 10
+            color: om.containsMouse ? Theme.hull3 : Theme.hull2
+            border.color: om.containsMouse ? Theme.seam3 : Theme.seam2
+            Row {
+                anchors.centerIn: parent; spacing: 8
+                Glyph { anchors.verticalCenter: parent.verticalCenter; name: "calendar"; size: 17; color: Theme.ink }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: "Open Calendar"; font.family: Theme.font; font.pixelSize: 14; font.weight: Font.DemiBold; color: Theme.ink }
+            }
+            MouseArea { id: om; anchors.fill: parent; hoverEnabled: true; onClicked: cal.openCalendar() }
         }
     }
 }

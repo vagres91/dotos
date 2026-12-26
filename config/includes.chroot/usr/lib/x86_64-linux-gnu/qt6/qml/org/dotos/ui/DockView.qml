@@ -34,9 +34,8 @@ Rectangle {
             Behavior on scale { NumberAnimation { duration: 120 } }
             Logo {
                 dark: true
-                size: 27
+                size: 26
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: 2
             }
             MouseArea {
                 id: startMouse

@@ -32,10 +32,21 @@ const worlds = ['#2f93d6', '#ff5b37', '#8b4af0', '#19c0e6', '#5d67ee', '#6a2ae0'
 await draw('usr/share/icons/hicolor/256x256/apps/dotos.png', 256, 256, `<img src="${logo}" style="width:220px;margin:22px 18px">`);
 await draw('usr/share/plasma/look-and-feel/org.dotos.desktop/contents/splash/images/logo.png', 400, 400, `<img src="${logo}" style="width:400px">`);
 
+// The Dotos mark: a ring with a dot in the middle (128 px box, ring r 55.9 stroke 6.8, dot r 15.55).
+const mark = (c, px) => `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 128 128"><circle cx="64" cy="64" r="55.9" fill="none" stroke="${c}" stroke-width="6.8"/><circle cx="64" cy="64" r="15.55" fill="${c}"/></svg>`;
+const ui = 'usr/lib/x86_64-linux-gnu/qt6/qml/org/dotos/ui/';
+await draw(ui + 'logo-ink.png', 256, 256, mark('#ecedf2', 256));
+await draw(ui + 'logo-night.png', 256, 256, mark('#0a0b0f', 256));
+
 // Boot screen (Plymouth).
 const ply = 'usr/share/plymouth/themes/dotos/';
 await draw(ply + 'logo.png', 260, 260, `<img src="${logo}" style="width:260px">`);
-await draw(ply + 'ball.png', 512, 512, '<div style="width:512px;height:512px;border-radius:50%;background:#fff"></div>');
+// The ring draws itself in 30 steps, then the dot appears
+for (let i = 0; i < 30; i++) {
+  const len = 2 * Math.PI * 55.9, part = len * (i + 1) / 30;
+  await draw(`${ply}ring${String(i).padStart(2, '0')}.png`, 260, 260, `<svg width="260" height="260" viewBox="0 0 128 128"><circle cx="64" cy="64" r="55.9" fill="none" stroke="#ecedf2" stroke-width="6.8" stroke-dasharray="${part} ${len}" transform="rotate(-90 64 64)"/></svg>`);
+}
+await draw(ply + 'core.png', 260, 260, '<svg width="260" height="260" viewBox="0 0 128 128"><circle cx="64" cy="64" r="15.55" fill="#ecedf2"/></svg>');
 for (let i = 0; i < worlds.length; i++) await draw(`${ply}dot${i}.png`, 14, 14, `<div style="width:14px;height:14px;border-radius:50%;background:${worlds[i]}"></div>`);
 await draw(ply + 'entry.png', 420, 48, '<div style="width:420px;height:48px;border-radius:12px;background:#07080b;border:1px solid #2a2c33"></div>');
 await draw(ply + 'bullet.png', 10, 10, '<div style="width:10px;height:10px;border-radius:50%;background:#ecedf2"></div>');

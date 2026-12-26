@@ -68,7 +68,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 76; height: 76; radius: 38
             color: Theme.ink
-            Logo { dark: true; size: 50; anchors.centerIn: parent; anchors.verticalCenterOffset: -2 }
+            Logo { dark: true; size: 46; anchors.centerIn: parent }
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter

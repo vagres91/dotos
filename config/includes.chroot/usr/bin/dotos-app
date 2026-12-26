@@ -1,0 +1,44 @@
+#!/usr/bin/python3
+# Starts a built-in Dotos app written in QML: dotos-app <name>  (loads /usr/share/dotos/<name>/Main.qml)
+# The app gets "store": read and write small text files in ~/.local/share/dotos/.
+import os, sys
+from PyQt6.QtCore import QObject, QUrl, pyqtSlot
+from PyQt6.QtGui import QGuiApplication, QIcon
+from PyQt6.QtQml import QQmlApplicationEngine
+
+NAMES = {"calendar": "Calendar"}
+name = sys.argv[1] if len(sys.argv) > 1 else ""
+main = f"/usr/share/dotos/{name}/Main.qml"
+if not name.isidentifier() or not os.path.exists(main):
+    sys.exit(f"dotos-app: no app called {name!r}")
+
+class Store(QObject):
+    base = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "dotos")
+    def path(self, key):
+        return os.path.join(self.base, os.path.basename(key))
+    @pyqtSlot(str, result=str)
+    def read(self, key):
+        try:
+            with open(self.path(key), encoding="utf-8") as f:
+                return f.read()
+        except OSError:
+            return ""
+    @pyqtSlot(str, str)
+    def write(self, key, text):
+        os.makedirs(self.base, exist_ok=True)
+        tmp = self.path(key) + ".new"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(tmp, self.path(key))
+
+app = QGuiApplication(sys.argv)
+app.setApplicationName(NAMES.get(name, name.title()))
+app.setDesktopFileName(f"dotos-{name}")
+app.setWindowIcon(QIcon.fromTheme(f"dotos-{name}"))
+engine = QQmlApplicationEngine()
+store = Store()
+engine.rootContext().setContextProperty("store", store)
+engine.load(QUrl.fromLocalFile(main))
+if not engine.rootObjects():
+    sys.exit(1)
+sys.exit(app.exec())

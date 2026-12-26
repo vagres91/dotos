@@ -145,7 +145,7 @@ PlasmoidItem {
                     while (turned <= -120) { turned += 120; root.step(1); }
                 }
                 property int turned: 0
-                Logo { visible: b.index === 0; size: b.index === 0 ? 22 : 0; y: 2 }
+                Logo { visible: b.index === 0; size: b.index === 0 ? 20 : 0 }
             }
         }
     }
