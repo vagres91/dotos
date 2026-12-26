@@ -5,6 +5,7 @@ sudo systemctl stop serial-getty@ttyS0 2>/dev/null
 say "BEGIN $(. /etc/os-release; echo $PRETTY_NAME) kernel $(uname -r) session $XDG_SESSION_TYPE"
 say "FAILED UNITS: $(systemctl --failed --no-legend --plain | tr '\n' ';')"
 say "SNAP: $(snap version 2>&1 | tr '\n' ';')"
+say "FLATPAK: $(flatpak remotes --columns=name,url 2>&1 | tr '\n' ';')"
 say "MEM: $(free -m | sed -n 2p)"
 say "BOOT: $(systemd-analyze 2>&1 | head -1)"
 say "FONT: $(fc-match 'DM Sans')"

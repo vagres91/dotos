@@ -8,6 +8,11 @@ echo 'LOGO=dotos' >> /usr/lib/os-release
 # Login screen background
 printf '[General]\nbackground=/usr/share/wallpapers/Dotos/contents/images/3840x2160.png\ntype=image\n' > /usr/share/sddm/themes/breeze/theme.conf.user
 
+# Flathub is ready to use, nothing to add by hand
+mkdir -p /etc/flatpak/remotes.d
+curl -fsSL --retry 3 https://dl.flathub.org/repo/flathub.flatpakrepo -o /etc/flatpak/remotes.d/flathub.flatpakrepo
+grep -q GPGKey /etc/flatpak/remotes.d/flathub.flatpakrepo
+
 fc-cache -f
 plymouth-set-default-theme dotos
 update-initramfs -u -k all
