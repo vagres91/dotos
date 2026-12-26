@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+GenericName=File manager
+Comment=Your folders and files
+Exec=dotos-files %U
+Icon=dotos-files
+Terminal=false
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+StartupWMClass=dotos-files
+Keywords=files;folders;file manager;explorer;dolphin;

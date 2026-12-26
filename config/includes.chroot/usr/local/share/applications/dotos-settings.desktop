@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+GenericName=System settings
+Comment=Change how Dotos looks and works
+Exec=dotos-settings %u
+Icon=dotos-settings
+Terminal=false
+Categories=Settings;System;
+StartupWMClass=dotos-settings
+Keywords=settings;preferences;system;control panel;wifi;sound;display;bluetooth;wallpaper;theme;

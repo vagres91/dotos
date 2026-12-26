@@ -1,0 +1,9 @@
+#!/usr/bin/python3
+# Terminal, the Dotos terminal (QML in /usr/share/dotos/terminal, the shell surface in /usr/lib/dotos/termview.py)
+import sys
+sys.path.insert(0, "/usr/lib/dotos")
+import dotapp
+from PyQt6.QtQml import qmlRegisterType
+from termview import TermView
+qmlRegisterType(TermView, "org.dotos.term", 1, 0, "TermView")
+sys.exit(dotapp.run("Terminal", "dotos-terminal", "/usr/share/dotos/terminal/Terminal.qml").exec())

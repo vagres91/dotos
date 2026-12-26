@@ -67,7 +67,7 @@ PlasmoidItem {
 
     // Each menu is a list of [icon, text, action] or "-" for a line
     function menus() {
-        const sys = [["dotos", "About Dotos", () => run("systemsettings kcm_about-distro")],
+        const sys = [["dotos", "About Dotos", () => run("dotos-settings 'About this System'")],
                      ["configure", "Settings", () => open("settings")],
                      ["dotbase-store", "Store", () => open("store")], "-",
                      ["system-lock-screen", "Lock", () => session.lock()],

@@ -1,0 +1,6 @@
+#!/usr/bin/python3
+# Photos, the Dotos picture viewer (QML in /usr/share/dotos/photos)
+import sys
+sys.path.insert(0, "/usr/lib/dotos")
+import dotapp
+sys.exit(dotapp.run("Photos", "dotos-photos", "/usr/share/dotos/photos/Photos.qml").exec())

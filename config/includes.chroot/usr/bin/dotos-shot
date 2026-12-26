@@ -1,0 +1,60 @@
+#!/usr/bin/python3
+# Screenshot, the Dotos screenshot tool (QML in /usr/share/dotos/shot). KDE's Spectacle only takes the picture
+# in the background (spectacle -b); choosing, cropping, copying and saving happen here.
+#   dotos-shot            the bar: Screen, Window or Area, with a timer
+#   dotos-shot --full | --window | --area   take one right away
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.path.insert(0, "/usr/lib/dotos")
+import dotapp
+from PyQt6.QtCore import QRect, pyqtSlot
+from PyQt6.QtGui import QGuiApplication, QImage
+
+
+class Shooter(dotapp.Sys):
+    def folder(self):
+        d = os.path.join(self.place("Pictures") or os.path.expanduser("~/Pictures"), "Screenshots")
+        os.makedirs(d, exist_ok=True)
+        return d
+
+    @pyqtSlot(str, int)
+    def take(self, mode, delay):
+        """takes the picture in the background; done('shot', path) when it is ready"""
+        tmp = os.path.join(tempfile.gettempdir(), "dotos-shot-%d.png" % int(time.time() * 1000))
+        flag = {"window": "-a", "area": "-f"}.get(mode, "-f")
+        cmd = ["sh", "-c", 'sleep %s; spectacle -b -n %s -o "$0" >/dev/null 2>&1; echo "$0"' % (max(0.35, delay), flag), tmp]
+        self.runLater("shot", cmd)
+
+    @pyqtSlot(str, result=str)
+    def keep(self, tmp):
+        """moves a fresh picture into Pictures/Screenshots and copies it, ready to paste"""
+        if not os.path.exists(tmp):
+            return ""
+        name = time.strftime("Screenshot %Y-%m-%d %H.%M.%S.png")
+        path = os.path.join(self.folder(), dotapp.free_name(self.folder(), name))
+        shutil.move(tmp, path)
+        self.copyImage(path)
+        return path
+
+    @pyqtSlot(str, float, float, float, float, result=str)
+    def crop(self, tmp, x, y, w, h):
+        img = QImage(tmp)
+        if img.isNull() or w < 2 or h < 2:
+            return ""
+        out = img.copy(QRect(round(x), round(y), round(w), round(h)))
+        out.save(tmp)
+        return self.keep(tmp)
+
+    @pyqtSlot(str)
+    def copyImage(self, path):
+        img = QImage(path)
+        if not img.isNull():
+            QGuiApplication.clipboard().setImage(img)
+
+
+sys.exit(dotapp.run("Screenshot", "dotos-shot", "/usr/share/dotos/shot/Shot.qml", Shooter).exec())

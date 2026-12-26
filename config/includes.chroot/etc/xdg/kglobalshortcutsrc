@@ -4,8 +4,15 @@ Switch One Desktop to the Right=Ctrl+Alt+Right\tMeta+Ctrl+Right,Meta+Ctrl+Right,
 
 # Screenshots, the same keys as on other Linux desktops
 [services][org.kde.spectacle.desktop]
-_launch=Print
-FullScreenScreenShot=Shift+Print
-ActiveWindowScreenShot=Meta+Print
-RectangularRegionScreenShot=Meta+Shift+Print\tMeta+Shift+S
+_launch=none
+FullScreenScreenShot=none
+ActiveWindowScreenShot=none
+RectangularRegionScreenShot=none
 RecordRegion=Meta+Shift+R
+
+# Print opens the Dotos screenshot bar; Spectacle only takes the picture in the background
+[services][dotos-shot.desktop]
+_launch=Print
+Full=Shift+Print
+Window=Meta+Print
+Area=Meta+Shift+Print\tMeta+Shift+S

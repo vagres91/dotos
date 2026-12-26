@@ -17,6 +17,22 @@ xdg-mime default dotos-surf.desktop x-scheme-handler/http x-scheme-handler/https
 mkdir -p /etc/xdg
 printf '[Default Applications]\nx-scheme-handler/http=dotos-surf.desktop\nx-scheme-handler/https=dotos-surf.desktop\ntext/html=dotos-surf.desktop\n' > /etc/xdg/mimeapps.list
 
+# The Dotos apps open folders, pictures, text and archives
+{
+  echo 'inode/directory=dotos-files.desktop'
+  for m in image/png image/jpeg image/gif image/webp image/bmp image/svg+xml image/tiff image/avif image/heif; do echo "$m=dotos-photos.desktop"; done
+  for m in text/plain text/markdown text/x-python text/x-python3 application/json application/javascript text/css text/x-shellscript application/x-shellscript text/x-csrc text/x-c++src application/toml application/x-yaml text/x-qml application/xml; do echo "$m=dotos-code.desktop"; done
+  for m in application/zip application/x-tar application/x-compressed-tar application/x-xz-compressed-tar application/x-bzip-compressed-tar application/x-7z-compressed application/vnd.rar application/gzip; do echo "$m=dotos-archive.desktop"; done
+  echo 'x-scheme-handler/terminal=dotos-terminal.desktop'
+} >> /etc/xdg/mimeapps.list
+
+# KDE's own apps that are still needed underneath stay installed but out of sight: the Dotos apps replace them
+for d in systemsettings org.kde.spectacle org.kde.dolphin org.kde.konsole org.kde.kate org.kde.ark org.kde.gwenview org.kde.kwrite org.kde.plasma-systemmonitor; do
+  if [ -f /usr/share/applications/$d.desktop ]; then
+    sed -e '/^NoDisplay=/d' -e 's/^\[Desktop Entry\]$/[Desktop Entry]\nNoDisplay=true/' /usr/share/applications/$d.desktop > /usr/local/share/applications/$d.desktop
+  fi
+done
+
 # Flathub is ready to use, nothing to add by hand
 mkdir -p /etc/flatpak/remotes.d
 curl -fsSL --retry 3 https://dl.flathub.org/repo/flathub.flatpakrepo -o /etc/flatpak/remotes.d/flathub.flatpakrepo

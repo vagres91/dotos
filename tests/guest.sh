@@ -29,6 +29,17 @@ sleep 12
 if pgrep -f dotos-surf >/dev/null; then say "APP surf running"; else say "APP surf NOT RUNNING: $(tail -5 /tmp/surf.log | tr '\n' ';')"; fi
 say "SHOT surf"; sleep 4
 pkill -f dotos-surf; sleep 2
+# The built-in Dotos apps
+mkdir -p ~/Pictures; cp /usr/share/wallpapers/Dotos/contents/images/*.png ~/Pictures/orbit.png 2>/dev/null
+for a in "files" "terminal" "settings" "code /usr/lib/dotos/dotapp.py" "photos $HOME/Pictures/orbit.png" "shot"; do
+  n=${a%% *}
+  dotos-$a >/tmp/$n.log 2>&1 &
+  sleep 8
+  if pgrep -f "dotos-$n" >/dev/null; then say "APP $n running"; else say "APP $n NOT RUNNING: $(tail -5 /tmp/$n.log | tr '\n' ';')"; fi
+  say "SHOT $n"; sleep 4
+  say "LOG $n: $(grep -iE 'error|warn|cannot|unavailable|is not' /tmp/$n.log | head -8 | cut -c1-250 | tr '\n' '|')"
+  pkill -f "dotos-$n"; sleep 2
+done
 say "PLASMA LOG AFTER: $(journalctl --user -b -q --no-pager 2>/dev/null | grep -iE 'org.dotos|org/dotos|qml' | grep -iE 'error|warn|cannot|not' | tail -25 | cut -c1-300 | tr '\n' '|')"
 say "JOURNAL: $(journalctl -b -p err --no-pager -q | tail -25 | tr '\n' '|')"
 say "END"

@@ -41,12 +41,7 @@ intel-media-va-driver
 fonts-noto-core
 fonts-noto-color-emoji
 
-# Basics
-dolphin
-konsole
-kate
-ark
-gwenview
+# Basics (Files, Terminal, Code, Photos, Archive and Screenshot are Dotos apps; Spectacle only takes the picture)
 kcalc
 kde-spectacle
 
@@ -107,7 +102,7 @@ qml6-module-qtwebengine
 python3-pyqt6
 python3-pyqt6.qtwebengine
 
-# Built in for people who write code: Git (Kate is the code editor)
+# Built in for people who write code: Git (Code, the Dotos app, is the editor)
 git
 
 # Installer, updates, backup
@@ -116,3 +111,15 @@ calamares-settings-debian
 unattended-upgrades
 timeshift
 rsync
+
+# The built-in Dotos apps (Files, Settings, Terminal, Code, Photos, Archive, Screenshot): QML on PyQt6
+qml6-module-qtquick-controls
+qml6-module-qtquick-templates
+qml6-module-qtquick-layouts
+qml6-module-qtquick-dialogs
+python3-pyte
+7zip
+libnotify-bin
+pciutils
+fonts-dejavu-core
+power-profiles-daemon

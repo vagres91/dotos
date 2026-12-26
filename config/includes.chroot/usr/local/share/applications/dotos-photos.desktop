@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Photos
+GenericName=Picture viewer
+Comment=Look at your pictures
+Exec=dotos-photos %f
+Icon=dotos-photos
+Terminal=false
+Categories=Graphics;Viewer;
+MimeType=image/png;image/jpeg;image/gif;image/webp;image/bmp;image/svg+xml;image/tiff;image/avif;image/heif;image/x-icon;
+StartupWMClass=dotos-photos
+Keywords=photos;pictures;images;viewer;gwenview;

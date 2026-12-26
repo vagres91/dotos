@@ -1,0 +1,28 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot
+GenericName=Screenshot tool
+Comment=Take a picture of the screen
+Exec=dotos-shot
+Icon=dotos-shot
+Terminal=false
+Categories=Utility;Graphics;
+StartupWMClass=dotos-shot
+Keywords=screenshot;screen;capture;print;spectacle;
+X-KDE-Shortcuts=Print
+Actions=Full;Window;Area;
+
+[Desktop Action Full]
+Name=Whole screen
+Exec=dotos-shot --full
+X-KDE-Shortcuts=Shift+Print
+
+[Desktop Action Window]
+Name=This window
+Exec=dotos-shot --window
+X-KDE-Shortcuts=Meta+Print
+
+[Desktop Action Area]
+Name=Part of the screen
+Exec=dotos-shot --area
+X-KDE-Shortcuts=Meta+Shift+S

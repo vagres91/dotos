@@ -1,0 +1,9 @@
+#!/usr/bin/python3
+# Code, the light Dotos code editor (QML in /usr/share/dotos/code, colours in /usr/lib/dotos/highlight.py)
+import sys
+sys.path.insert(0, "/usr/lib/dotos")
+import dotapp
+from PyQt6.QtQml import qmlRegisterType
+from highlight import Highlighter
+qmlRegisterType(Highlighter, "org.dotos.code", 1, 0, "Highlighter")
+sys.exit(dotapp.run("Code", "dotos-code", "/usr/share/dotos/code/Code.qml").exec())

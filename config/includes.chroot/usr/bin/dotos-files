@@ -1,0 +1,6 @@
+#!/usr/bin/python3
+# Files, the Dotos file manager (QML in /usr/share/dotos/files)
+import sys
+sys.path.insert(0, "/usr/lib/dotos")
+import dotapp
+sys.exit(dotapp.run("Files", "dotos-files", "/usr/share/dotos/files/Files.qml").exec())

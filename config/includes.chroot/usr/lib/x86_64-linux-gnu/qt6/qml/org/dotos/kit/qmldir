@@ -1,0 +1,12 @@
+module org.dotos.kit
+singleton Pal 1.0 Pal.qml
+Ico 1.0 Ico.qml
+Btn 1.0 Btn.qml
+TextBtn 1.0 TextBtn.qml
+PopMenu 1.0 PopMenu.qml
+Toggle 1.0 Toggle.qml
+Seg 1.0 Seg.qml
+Range 1.0 Range.qml
+Find 1.0 Find.qml
+Bar 1.0 Bar.qml
+Toast 1.0 Toast.qml

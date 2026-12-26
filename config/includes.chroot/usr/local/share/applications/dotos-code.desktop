@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Code
+GenericName=Code editor
+Comment=Write code and text
+Exec=dotos-code %F
+Icon=dotos-code
+Terminal=false
+Categories=Development;TextEditor;Utility;
+MimeType=text/plain;text/markdown;text/x-python;text/x-python3;application/json;application/javascript;text/javascript;text/css;text/html;text/xml;application/xml;text/x-shellscript;application/x-shellscript;text/x-csrc;text/x-chdr;text/x-c++src;text/x-rust;text/x-go;text/x-java;application/toml;application/x-yaml;text/x-qml;application/x-desktop;
+StartupWMClass=dotos-code
+Keywords=code;editor;text;programming;kate;notepad;

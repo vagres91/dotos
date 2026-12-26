@@ -7,7 +7,8 @@ font=DM Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 menuFont=DM Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 toolBarFont=DM Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 smallestReadableFont=DM Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-TerminalApplication=konsole
+TerminalApplication=dotos-terminal
+TerminalService=dotos-terminal.desktop
 
 [Icons]
 Theme=Dotos

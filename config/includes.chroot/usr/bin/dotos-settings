@@ -1,0 +1,328 @@
+#!/usr/bin/python3
+# Settings, the Dotos system settings (QML in /usr/share/dotos/settings). Changes go to the real KDE, PipeWire,
+# NetworkManager and BlueZ settings; the few that only Dotos uses live in ~/.config/dotosrc.
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/lib/dotos")
+import dotapp
+from PyQt6.QtCore import pyqtProperty, pyqtSlot
+
+
+def sh(cmd, timeout=8):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+class SettingsSys(dotapp.Sys):
+    @pyqtProperty(str, constant=True)
+    def wallpaperDir(self):
+        return "file://" + os.environ.get("DOTOS_WALLPAPERS", "/usr/share/wallpapers")
+
+    # ---- KDE config files ----
+    @pyqtSlot(str, str, str, str, result=str)
+    def kread(self, file, group, key, default):
+        if shutil.which("kreadconfig6"):
+            out = sh(["kreadconfig6", "--file", file, "--group", group, "--key", key, "--default", default]).rstrip("\n")
+            return out if out != "" else default
+        c = dotapp.read_conf(os.path.join(dotapp.HOME, ".config", file))
+        return c.get(group, key, fallback=default)
+
+    @pyqtSlot(str, str, str, str)
+    def kwrite(self, file, group, key, value):
+        if shutil.which("kwriteconfig6"):
+            cmd = ["kwriteconfig6", "--file", file]
+            for g in group.split("/"):
+                cmd += ["--group", g]
+            sh(cmd + ["--key", key, value])
+            return
+        path = os.path.join(dotapp.HOME, ".config", file)
+        c = dotapp.read_conf(path)
+        if not c.has_section(group):
+            c.add_section(group)
+        c.set(group, key, value)
+        with open(path, "w") as f:
+            c.write(f, space_around_delimiters=False)
+
+    @pyqtSlot()
+    def kwinReload(self):
+        self.dbus("org.kde.KWin", "/KWin", "org.kde.KWin", "reconfigure", [])
+
+    # ---- look ----
+    @pyqtSlot(str)
+    def setTheme(self, theme):
+        self.setConf("Look", "theme", theme)
+        sh(["plasma-apply-colorscheme", "DotosLight" if theme == "light" else "Dotos"])
+
+    @pyqtSlot(str, str)
+    def setWallpaper(self, key, value):
+        """Scene (orbit, door, quiet) or Moving (true, false) of the Dotos wallpaper on every screen"""
+        self.setConf("Look", "wall" + key, value)
+        self.plasma("desktops().forEach(d => { d.wallpaperPlugin = 'org.dotos.wallpaper'; d.currentConfigGroup = ['Wallpaper', 'org.dotos.wallpaper', 'General']; d.writeConfig('%s', %s); d.reloadConfig(); });"
+                    % (key, "'" + value + "'" if key == "Scene" else value))
+
+    @pyqtSlot(str)
+    def setDock(self, edge):
+        self.setConf("Look", "dock", edge)
+        loc = "bottom" if edge == "bottom" else "left"
+        self.plasma("panels().forEach(p => { if (p.location !== 'top') p.location = '%s'; });" % loc)
+
+    # ---- sound (PipeWire) ----
+    @pyqtSlot(str, result=int)
+    def volume(self, which):
+        out = sh(["wpctl", "get-volume", "@DEFAULT_AUDIO_%s@" % which])
+        m = re.search(r"([\d.]+)", out)
+        return round(float(m.group(1)) * 100) if m else 60
+
+    @pyqtSlot(str, int)
+    def setVolume(self, which, v):
+        sh(["wpctl", "set-volume", "@DEFAULT_AUDIO_%s@" % which, "%d%%" % v])
+
+    @pyqtSlot(str, result=bool)
+    def muted(self, which):
+        return "MUTED" in sh(["wpctl", "get-volume", "@DEFAULT_AUDIO_%s@" % which])
+
+    @pyqtSlot(str, bool)
+    def setMuted(self, which, m):
+        sh(["wpctl", "set-mute", "@DEFAULT_AUDIO_%s@" % which, "1" if m else "0"])
+
+    # ---- screen ----
+    def _bright(self, method, args=None):
+        return self.dbus("org.kde.Solid.PowerManagement", "/org/kde/Solid/PowerManagement/Actions/BrightnessControl",
+                         "org.kde.Solid.PowerManagement.Actions.BrightnessControl", method, args or [])
+
+    @pyqtSlot(result=int)
+    def brightness(self):
+        mx = self._bright("brightnessMax") or 0
+        return round(100 * (self._bright("brightness") or 0) / mx) if mx else -1
+
+    @pyqtSlot(int)
+    def setBrightness(self, v):
+        mx = self._bright("brightnessMax") or 0
+        if mx:
+            self._bright("setBrightnessSilent", [round(mx * v / 100)])
+
+    @pyqtSlot(result="QVariantList")
+    def outputs(self):
+        """screens from kscreen-doctor: name, scale, modes"""
+        out = sh(["kscreen-doctor", "-j"])
+        try:
+            import json
+            data = json.loads(out)
+        except ValueError:
+            return []
+        L = []
+        for o in data.get("outputs", []):
+            if not o.get("enabled"):
+                continue
+            rates = sorted({round(m.get("refreshRate", 0)) for m in o.get("modes", [])}, reverse=True)
+            cur = next((m for m in o.get("modes", []) if m.get("id") == o.get("currentModeId")), {})
+            L.append({"name": o.get("name"), "scale": o.get("scale", 1), "rates": rates[:4], "rate": round(cur.get("refreshRate", 60))})
+        return L
+
+    @pyqtSlot(str, str)
+    def screen(self, what, value):
+        for o in self.outputs():
+            if what == "scale":
+                sh(["kscreen-doctor", "output.%s.scale.%s" % (o["name"], value)])
+
+    # ---- network ----
+    @pyqtSlot(result=bool)
+    def wifiOn(self):
+        return sh(["nmcli", "radio", "wifi"]).strip() == "enabled"
+
+    @pyqtSlot(bool)
+    def setWifi(self, on):
+        sh(["nmcli", "radio", "wifi", "on" if on else "off"])
+
+    @pyqtSlot(result="QVariantList")
+    def networks(self):
+        out = sh(["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "dev", "wifi", "list"], timeout=15)
+        seen, L = set(), []
+        for line in out.splitlines():
+            parts = re.split(r"(?<!\\):", line)
+            if len(parts) < 4 or not parts[1] or parts[1] in seen:
+                continue
+            seen.add(parts[1])
+            L.append({"ssid": parts[1].replace("\\:", ":"), "on": parts[0] == "*", "signal": int(parts[2] or 0), "lock": parts[3] not in ("", "--")})
+        return L
+
+    @pyqtSlot(result=str)
+    def wired(self):
+        out = sh(["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "dev"])
+        for line in out.splitlines():
+            t, st, con = (line.split(":") + ["", "", ""])[:3]
+            if t == "ethernet" and st == "connected":
+                return con
+        return ""
+
+    # ---- bluetooth ----
+    @pyqtSlot(result=bool)
+    def btOn(self):
+        return "Powered: yes" in sh(["bluetoothctl", "show"])
+
+    @pyqtSlot(bool)
+    def setBt(self, on):
+        sh(["bluetoothctl", "power", "on" if on else "off"])
+
+    @pyqtSlot(result="QVariantList")
+    def btDevices(self):
+        L = []
+        for line in sh(["bluetoothctl", "devices"]).splitlines():
+            m = re.match(r"Device (\S+) (.*)", line)
+            if m:
+                info = sh(["bluetoothctl", "info", m.group(1)])
+                L.append({"mac": m.group(1), "name": m.group(2), "on": "Connected: yes" in info, "paired": "Paired: yes" in info})
+        return L
+
+    # ---- input ----
+    def _kwin_devices(self):
+        names = self.dbus("org.kde.KWin", "/org/kde/KWin/InputDevice", "org.kde.KWin.InputDeviceManager", "devicesSysNames", []) or []
+        return [str(n) for n in names] if isinstance(names, (list, tuple)) else []
+
+    @pyqtSlot(str, str, "QVariant")
+    def input(self, kind, prop, value):
+        """sets a libinput property on every pointer (kind 'mouse') or touchpad (kind 'touchpad') device"""
+        from PyQt6.QtDBus import QDBusConnection, QDBusMessage, QDBusVariant
+        for n in self._kwin_devices():
+            path = "/org/kde/KWin/InputDevice/" + n
+            get = lambda p: self.dbus("org.kde.KWin", path, "org.freedesktop.DBus.Properties", "Get", ["org.kde.KWin.InputDevice", p])
+            if not get("pointer"):
+                continue
+            if (kind == "touchpad") != bool(get("touchpad")):
+                continue
+            msg = QDBusMessage.createMethodCall("org.kde.KWin", path, "org.freedesktop.DBus.Properties", "Set")
+            msg.setArguments(["org.kde.KWin.InputDevice", prop, QDBusVariant(value)])
+            QDBusConnection.sessionBus().call(msg)
+
+    @pyqtSlot(str, str)
+    def keyboard(self, layout, variant):
+        self.kwrite("kxkbrc", "Layout", "Use", "true")
+        self.kwrite("kxkbrc", "Layout", "LayoutList", layout)
+        self.kwrite("kxkbrc", "Layout", "VariantList", variant)
+        sh(["dbus-send", "--session", "--type=signal", "/Layouts", "org.kde.keyboard.reloadConfig"])
+
+    # ---- apps ----
+    @pyqtSlot(str, result=str)
+    def defaultApp(self, mime):
+        return sh(["xdg-mime", "query", "default", mime]).strip()
+
+    @pyqtSlot(str, str)
+    def setDefaultApp(self, desktop, mimes):
+        for m in mimes.split(";"):
+            if m:
+                sh(["xdg-mime", "default", desktop, m])
+
+    @pyqtSlot(str, result=bool)
+    def autostart(self, desktop):
+        return os.path.exists(os.path.join(dotapp.HOME, ".config", "autostart", desktop + ".desktop"))
+
+    @pyqtSlot(str, bool)
+    def setAutostart(self, desktop, on):
+        d = os.path.join(dotapp.HOME, ".config", "autostart")
+        os.makedirs(d, exist_ok=True)
+        target = os.path.join(d, desktop + ".desktop")
+        if not on:
+            if os.path.exists(target):
+                os.remove(target)
+            return
+        for base in ("/usr/local/share/applications", "/usr/share/applications"):
+            src = os.path.join(base, desktop + ".desktop")
+            if os.path.exists(src):
+                shutil.copy(src, target)
+                return
+
+    # ---- system ----
+    @pyqtSlot(result="QVariantMap")
+    def about(self):
+        pretty = "Dotos"
+        try:
+            for line in open("/etc/os-release"):
+                if line.startswith("PRETTY_NAME="):
+                    pretty = line.split("=", 1)[1].strip().strip('"')
+        except OSError:
+            pass
+        cpu = ""
+        try:
+            for line in open("/proc/cpuinfo"):
+                if line.startswith("model name"):
+                    cpu = re.sub(r"\s+", " ", line.split(":", 1)[1]).strip()
+                    break
+        except OSError:
+            pass
+        mem = 0
+        try:
+            for line in open("/proc/meminfo"):
+                if line.startswith("MemTotal"):
+                    mem = int(line.split()[1]) * 1024
+        except OSError:
+            pass
+        gpu = ""
+        for line in sh(["lspci"]).splitlines():
+            if "VGA" in line or "3D controller" in line or "Display controller" in line:
+                gpu = line.split(": ", 1)[-1]
+                gpu = re.sub(r"\(rev .*\)", "", gpu).strip()
+                break
+        plasma = sh(["plasmashell", "--version"]).replace("plasmashell", "").strip()
+        disk = shutil.disk_usage("/")
+        return {"os": pretty, "kernel": os.uname().release, "cpu": cpu or "Unknown", "cores": os.cpu_count() or 1,
+                "memory": dotapp.nice_size(mem), "gpu": gpu or "Unknown", "plasma": plasma or "6",
+                "disk": dotapp.nice_size(disk.total), "free": dotapp.nice_size(disk.free), "host": os.uname().nodename}
+
+    @pyqtSlot(result=str)
+    def timezone(self):
+        return sh(["timedatectl", "show", "-p", "Timezone", "--value"]).strip() or os.environ.get("TZ", "")
+
+    @pyqtSlot(result=bool)
+    def ntp(self):
+        return sh(["timedatectl", "show", "-p", "NTP", "--value"]).strip() == "yes"
+
+    @pyqtSlot(bool)
+    def setNtp(self, on):
+        sh(["timedatectl", "set-ntp", "true" if on else "false"], timeout=30)
+
+    @pyqtSlot(str)
+    def power(self, what):
+        if what == "lock":
+            sh(["loginctl", "lock-session"])
+        elif what == "restart":
+            self.dbus("org.kde.LogoutPrompt", "/LogoutPrompt", "org.kde.LogoutPrompt", "promptReboot", []) or sh(["systemctl", "reboot"])
+        elif what == "off":
+            self.dbus("org.kde.LogoutPrompt", "/LogoutPrompt", "org.kde.LogoutPrompt", "promptShutDown", []) or sh(["systemctl", "poweroff"])
+        elif what == "logout":
+            self.dbus("org.kde.LogoutPrompt", "/LogoutPrompt", "org.kde.LogoutPrompt", "promptLogout", [])
+
+    @pyqtSlot(result=str)
+    def powerProfile(self):
+        return sh(["powerprofilesctl", "get"]).strip()
+
+    @pyqtSlot(str)
+    def setPowerProfile(self, p):
+        sh(["powerprofilesctl", "set", p])
+
+    @pyqtSlot(result=bool)
+    def hasBattery(self):
+        return bool(glob.glob("/sys/class/power_supply/BAT*"))
+
+    @pyqtSlot(result="QVariantList")
+    def gamepads(self):
+        L = []
+        for d in glob.glob("/sys/class/input/js*/device/name"):
+            try:
+                L.append(open(d).read().strip())
+            except OSError:
+                pass
+        return L
+
+    @pyqtSlot(result="QVariantList")
+    def printers(self):
+        return [l.split()[1] for l in sh(["lpstat", "-p"]).splitlines() if l.startswith("printer ")]
+
+
+sys.exit(dotapp.run("Settings", "dotos-settings", "/usr/share/dotos/settings/Settings.qml", SettingsSys).exec())

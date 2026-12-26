@@ -12,10 +12,11 @@ var LIST = [
     { id: "iptv", name: "IPTV", c: "#e5242f", on: "#ffffff", icon: "antenna", desktop: "dotbase-iptv" },
     { id: "pdev", name: "Pdev", c: "#f2b01e", on: "#1d1400", icon: "fileText", desktop: "dotbase-pdev" },
     { id: "store", name: "Store", c: "#e2449a", on: "#ffffff", icon: "bag", desktop: "dotbase-store" },
-    { id: "files", name: "Files", c: "#ecedf2", on: "#0a0b0f", icon: "folder", desktop: "org.kde.dolphin", sys: true },
-    { id: "term", name: "Terminal", c: "#ecedf2", on: "#0a0b0f", icon: "terminal", desktop: "org.kde.konsole", sys: true },
+    { id: "files", name: "Files", c: "#ecedf2", on: "#0a0b0f", icon: "folder", desktop: "dotos-files", sys: true },
+    { id: "term", name: "Terminal", c: "#ecedf2", on: "#0a0b0f", icon: "terminal", desktop: "dotos-terminal", sys: true },
+    { id: "code", name: "Code", c: "#5d67ee", on: "#ffffff", icon: "code", desktop: "dotos-code", sys: true },
     { id: "calendar", name: "Calendar", c: "#ecedf2", on: "#0a0b0f", icon: "calendar", desktop: "dotos-calendar", sys: true },
-    { id: "settings", name: "Settings", c: "#ecedf2", on: "#0a0b0f", icon: "settings", desktop: "systemsettings", sys: true },
+    { id: "settings", name: "Settings", c: "#ecedf2", on: "#0a0b0f", icon: "settings", desktop: "dotos-settings", sys: true },
     // only on the live system (USB / ISO): the installer
     { id: "install", name: "Install Dotos", c: "#ecedf2", on: "#0a0b0f", icon: "download", desktop: "dotos-install", sys: true, live: true }
 ];
@@ -34,8 +35,9 @@ function find(key) {
         var a = LIST[i];
         if (k === a.desktop.toLowerCase() || k === a.id || k === a.name.toLowerCase()) return a;
     }
-    if (k === "dolphin") return byId("files");
-    if (k === "konsole") return byId("term");
+    if (k === "dolphin" || k === "org.kde.dolphin") return byId("files");
+    if (k === "konsole" || k === "org.kde.konsole") return byId("term");
+    if (k === "kate" || k === "org.kde.kate") return byId("code");
     if (k === "kcm_about-distro" || k.indexOf("systemsettings") === 0) return byId("settings");
     return null;
 }

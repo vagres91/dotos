@@ -1,0 +1,6 @@
+#!/usr/bin/python3
+# Archive, the Dotos archive tool (QML in /usr/share/dotos/archive)
+import sys
+sys.path.insert(0, "/usr/lib/dotos")
+import dotapp
+sys.exit(dotapp.run("Archive", "dotos-archive", "/usr/share/dotos/archive/Archive.qml").exec())

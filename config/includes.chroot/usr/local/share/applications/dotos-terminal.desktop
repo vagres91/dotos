@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+GenericName=Terminal
+Comment=Type commands
+Exec=dotos-terminal
+Icon=dotos-terminal
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupWMClass=dotos-terminal
+Keywords=terminal;shell;console;command line;bash;konsole;
+X-TerminalArgExec=-e
+X-TerminalArgDir=--dir
