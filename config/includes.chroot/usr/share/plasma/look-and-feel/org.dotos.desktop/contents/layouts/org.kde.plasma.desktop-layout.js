@@ -1,9 +1,10 @@
-// First login: the Orbit wallpaper, a bar at the top and the dock on the left.
+// First login: the moving Orbit wallpaper, a bar at the top and the dock on the left.
 var all = desktops();
 for (var i = 0; i < all.length; i++) {
-    all[i].wallpaperPlugin = "org.kde.image";
+    // The still picture, for when someone switches to KDE's own picture wallpaper.
     all[i].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     all[i].writeConfig("Image", "file:///usr/share/wallpapers/Dotos/");
+    all[i].wallpaperPlugin = "org.dotos.wallpaper";
 }
 
 var bar = new Panel;

@@ -1,0 +1,5 @@
+{
+  "KPackageStructure": "Plasma/Wallpaper",
+  "KPlugin": { "Id": "org.dotos.wallpaper", "Name": "Dotos moving wallpaper", "Description": "Orbit, or Light under the door", "Icon": "dotos", "License": "GPL-2.0+", "Version": "0.1" },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}
