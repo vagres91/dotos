@@ -1,4 +1,4 @@
-// The Dotos mark drawn live: a ring, and a dot that gently follows the pointer like an eye.
+// The Dotos mark drawn live; on the login screen the whole mark (ring and dot together) leans toward the pointer.
 // Set "pointer" to the pointer position in this item's coordinates (or null to rest in the middle).
 import QtQuick
 
@@ -19,7 +19,7 @@ Item {
         idle.restart();
         if (!pointer) { tx = 0; ty = 0; return; }
         const vx = pointer.x - size / 2, vy = pointer.y - size / 2, d = Math.hypot(vx, vy) || 1;
-        const reach = 9 * u * Math.min(1, d / 220);
+        const reach = 11 * u * Math.min(1, d / 220);
         tx = vx / d * reach;
         ty = vy / d * reach;
     }
@@ -31,7 +31,8 @@ Item {
     }
 
     Rectangle {
-        anchors.centerIn: parent
+        x: eye.size / 2 - width / 2 + eye.dx
+        y: eye.size / 2 - height / 2 + eye.dy
         width: 2 * 55.9 * eye.u + 6.8 * eye.u
         height: width
         radius: width / 2
