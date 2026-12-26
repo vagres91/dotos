@@ -60,7 +60,7 @@ if mode == "uefi":
     shot("final")
     text = log(); print(text)
     if "BEGIN Dotos" not in text: print("NOTE: the system name is not Dotos")
-    ok = "BEGIN " in text and "END" in text.splitlines() and "NOT RUNNING" not in text and len(seen) == 10
+    ok = "BEGIN " in text and "END" in text.splitlines() and "NOT RUNNING" not in text and len(seen) >= 16
 q("quit")
 vm.wait(20)
 sys.exit(0 if ok else 1)

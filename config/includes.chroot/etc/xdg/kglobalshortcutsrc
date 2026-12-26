@@ -16,3 +16,7 @@ _launch=Print
 Full=Shift+Print
 Window=Meta+Print
 Area=Meta+Shift+Print\tMeta+Shift+S
+
+# Ctrl+Alt+T opens the Dotos terminal
+[services][dotos-terminal.desktop]
+_launch=Ctrl+Alt+T

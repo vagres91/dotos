@@ -34,11 +34,12 @@ mkdir -p ~/Pictures; cp /usr/share/wallpapers/Dotos/contents/images/*.png ~/Pict
 for a in "files" "terminal" "settings" "code /usr/lib/dotos/dotapp.py" "photos $HOME/Pictures/orbit.png" "shot"; do
   n=${a%% *}
   dotos-$a >/tmp/$n.log 2>&1 &
+  pid=$!   # by its own id: this script itself runs in a Dotos terminal
   sleep 8
-  if pgrep -f "dotos-$n" >/dev/null; then say "APP $n running"; else say "APP $n NOT RUNNING: $(tail -5 /tmp/$n.log | tr '\n' ';')"; fi
+  if kill -0 $pid 2>/dev/null; then say "APP $n running"; else say "APP $n NOT RUNNING: $(tail -5 /tmp/$n.log | tr '\n' ';')"; fi
   say "SHOT $n"; sleep 4
-  say "LOG $n: $(grep -iE 'error|warn|cannot|unavailable|is not' /tmp/$n.log | head -8 | cut -c1-250 | tr '\n' '|')"
-  pkill -f "dotos-$n"; sleep 2
+  say "LOG $n: $(grep -iE 'error|warn|cannot|unavailable|is not|binding loop' /tmp/$n.log | head -8 | cut -c1-250 | tr '\n' '|')"
+  kill $pid 2>/dev/null; sleep 2
 done
 say "PLASMA LOG AFTER: $(journalctl --user -b -q --no-pager 2>/dev/null | grep -iE 'org.dotos|org/dotos|qml' | grep -iE 'error|warn|cannot|not' | tail -25 | cut -c1-300 | tr '\n' '|')"
 say "JOURNAL: $(journalctl -b -p err --no-pager -q | tail -25 | tr '\n' '|')"

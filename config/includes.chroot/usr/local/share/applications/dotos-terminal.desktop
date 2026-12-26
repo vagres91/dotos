@@ -11,3 +11,4 @@ StartupWMClass=dotos-terminal
 Keywords=terminal;shell;console;command line;bash;konsole;
 X-TerminalArgExec=-e
 X-TerminalArgDir=--dir
+X-KDE-Shortcuts=Ctrl+Alt+T
