@@ -29,12 +29,13 @@ Rectangle {
             id: start
             anchors.horizontalCenter: parent.horizontalCenter
             width: 42; height: 42; radius: 21
-            color: Theme.ink
+            color: Theme.hull2
+            border.color: Theme.seam3
+            border.width: 1
             scale: startMouse.containsMouse || dock.startOpen ? 1.05 : 1
             Behavior on scale { NumberAnimation { duration: 120 } }
             Logo {
-                dark: true
-                size: 26
+                size: 27
                 anchors.centerIn: parent
             }
             MouseArea {

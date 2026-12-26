@@ -76,8 +76,10 @@ Rectangle {
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 76; height: 76; radius: 38
-            color: Theme.ink
-            EyeLogo { id: eye; size: 46; color: Theme.night; anchors.centerIn: parent }
+            color: Theme.hull2
+            border.color: Theme.seam3
+            border.width: 1
+            EyeLogo { id: eye; size: 48; color: Theme.ink; anchors.centerIn: parent }
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
