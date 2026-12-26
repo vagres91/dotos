@@ -1,0 +1,24 @@
+#!/bin/sh
+set -e
+[ "$1" = configure ] || exit 0
+state=/var/lib/dotos-boot-menu cfg=/boot/grub/grub.cfg
+mkdir -p "$state"; touch "$state/scripts"
+if [ ! -f "$cfg" ]; then
+    echo "Dotos boot menu: $cfg not found, this computer does not start with GRUB. Nothing was changed." >&2
+    exit 1
+fi
+[ -f "$state/grub.cfg.before" ] || cp -p "$cfg" "$state/grub.cfg.before"
+
+if update-grub && grub-script-check "$cfg" \
+    && grep -q -- '--class dotos-kubuntu' "$cfg" \
+    && awk '/--class dotos-kubuntu/ { on = 1 } on && /^[ \t]*linux/ { ok = 1 } on && /^}/ { exit } END { exit !ok }' "$cfg"; then
+    grep -q -- '--class dotos-windows' "$cfg" || echo "Dotos boot menu: Windows was not found on this computer, so it is not in the menu."
+    echo "Dotos boot menu is ready. Restart to see it."
+else
+    echo "Dotos boot menu: something went wrong, putting the old menu back." >&2
+    while read -r s; do chmod +x "/etc/grub.d/$s"; done < "$state/scripts"
+    chmod -x /etc/grub.d/09_dotos
+    cp -p "$state/grub.cfg.before" "$cfg"
+    echo "The old menu is back. Clean up with: sudo apt remove dotos-boot-menu" >&2
+    exit 1
+fi

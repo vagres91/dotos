@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+state=/var/lib/dotos-boot-menu
+case "$1" in remove|purge)
+    if [ -f "$state/scripts" ]; then
+        while read -r s; do [ ! -f "/etc/grub.d/$s" ] || chmod +x "/etc/grub.d/$s"; done < "$state/scripts"
+        rm -f "$state/scripts" "$state/grub.cfg.before"
+        rmdir "$state" 2>/dev/null || true
+        if command -v update-grub >/dev/null; then update-grub; fi
+    fi ;;
+esac

@@ -1,0 +1,76 @@
+#!/bin/sh
+# Writes the Dotos boot menu: Kubuntu, Windows, more options, Computer setup.
+# The entries themselves come from GRUB's own scripts; this only names, orders and groups them.
+# Those scripts are switched off (not executable) so that nothing is listed twice; removing the
+# dotos-boot-menu package switches them on again.
+set -e
+dir=${DOTOS_GRUB_D:-/etc/grub.d}
+list=${DOTOS_STATE:-/var/lib/dotos-boot-menu}/scripts
+theme='${prefix}/themes/dotos-menu/list.txt'
+t=$(mktemp -d)
+trap 'rm -rf "$t"' EXIT
+
+run() { # run <script name>: its output, whether or not it is switched on
+    f=$dir/$1
+    [ -f "$f" ] || return 0
+    [ -x "$f" ] || grep -qxF "$1" "$list" 2>/dev/null || return 0
+    if [ -x "$f" ]; then
+        mkdir -p "$(dirname "$list")"
+        grep -qxF "$1" "$list" 2>/dev/null || echo "$1" >> "$list"
+    fi
+    int=$(sed -n '1s/^#! *//p' "$f")
+    ${int:-/bin/sh} "$f"
+}
+
+run 10_linux > "$t/linux"
+run 10_linux_zfs >> "$t/linux"
+run 30_os-prober > "$t/os"
+for s in 20_linux_xen 20_memtest86+ 35_fwupd 40_custom; do run "$s"; done > "$t/misc"
+run 30_uefi-firmware > /dev/null
+touch "$t/pre" "$t/kubuntu" "$t/windows" "$t/more"
+
+# Split into top-level blocks. "function x {" and other lines outside a menu block go to "pre".
+split='
+    function name(s, new, cls) { sub(/\047[^\047]*\047/, "\047" new "\047 --class " cls, s); return s }
+    !in_block && /^(menuentry|submenu) / {
+        in_block = 1; unwrap = 0; to = "more"
+        if (kind == "linux" && /^menuentry/ && !k) { k = 1; to = "kubuntu"; $0 = name($0, "Kubuntu", "dotos-kubuntu") }
+        else if (kind == "linux" && /^submenu/) { unwrap = 1; next }
+        else if (kind == "os" && /--class windows/ && !w) { w = 1; to = "windows"; $0 = name($0, "Windows", "dotos-windows") }
+        print > (t "/" to); next
+    }
+    in_block && /^}/ { in_block = 0; if (!unwrap) print > (t "/" to); next }
+    in_block { print > (t "/" to); next }
+    { print > (t "/pre") }'
+awk -v t="$t" -v kind=linux "$split" "$t/linux"
+mv "$t/pre" "$t/pre1"; mv "$t/more" "$t/more1"; touch "$t/pre" "$t/more"
+awk -v t="$t" -v kind=os "$split" "$t/os"
+
+if ! grep -q '^menuentry' "$t/kubuntu"; then
+    echo "Dotos boot menu: no Kubuntu entry found, GRUB's own menu is kept" >&2
+    while read -r s; do chmod +x "$dir/$s"; done < "$list"
+    exit 0
+fi
+
+cat "$t/pre1" "$t/pre" "$t/kubuntu" "$t/windows"
+cat <<CFG
+submenu 'Kubuntu, more options' --class dotos-more --id dotos-more {
+	set theme=$theme
+	export theme
+CFG
+sed "s/^\([ \t]*menuentry '\)Ubuntu/\1Kubuntu/" "$t/more1"
+cat "$t/more" "$t/misc"
+cat <<'CFG'
+	menuentry 'Back' --id dotos-back {
+		configfile ${prefix}/grub.cfg
+	}
+}
+if [ "$grub_platform" = "efi" ]; then
+	menuentry 'Computer setup' --class dotos-setup --id uefi-firmware {
+		fwsetup
+	}
+fi
+CFG
+
+# Only now that the menu is complete: keep GRUB's own scripts from adding their entries again.
+while read -r s; do chmod -x "$dir/$s"; done < "$list"

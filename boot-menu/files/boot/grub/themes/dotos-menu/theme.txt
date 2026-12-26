@@ -1,0 +1,24 @@
+# "Choose your system." Each row's picture (icons/<class>.png) holds its circle, title and subtitle;
+# the row's own text is see-through, so the plain-text menu still shows the names.
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#0a0b0f"
+terminal-font: "DM Sans Regular 16"
+
++ image { left = 50%-320 top = 50%-290 width = 640 height = 134 file = "head.png" }
++ boot_menu {
+  left = 50%-280 top = 50%-130 width = 562 height = 300
+  item_font = "DM Sans Regular 16" item_color = "#00000000"
+  selected_item_font = "DM Sans Regular 16" selected_item_color = "#00000000"
+  item_height = 64 item_padding = 0 item_spacing = 8
+  icon_width = 400 icon_height = 64 item_icon_space = 0
+  menu_pixmap_style = ""
+  selected_item_pixmap_style = "select_*.png"
+  scrollbar = false
+}
++ progress_bar {
+  id = "__timeout__"
+  left = 50%-280 top = 50%+182 width = 560 height = 48
+  bar_style = "track_*.png" highlight_style = "fill_*.png"
+  show_text = false
+}
