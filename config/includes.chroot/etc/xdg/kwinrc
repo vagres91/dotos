@@ -7,3 +7,14 @@ library=org.kde.kwin.aurorae
 theme=__aurorae__svg__Dotos
 ButtonsOnLeft=M
 ButtonsOnRight=IAX
+
+# Four desktops: turn the wheel over the logo, or press Ctrl+Alt+Left/Right.
+[Desktops]
+Number=4
+Rows=1
+
+[Windows]
+RollOverDesktops=true
+
+[Plugins]
+desktopchangeosdEnabled=true

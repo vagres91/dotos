@@ -11,9 +11,7 @@ bar.location = "top";
 bar.height = 34;
 bar.floating = false;
 
-var menu = bar.addWidget("org.kde.plasma.kickoff");
-menu.currentConfigGroup = ["General"];
-menu.writeConfig("icon", "dotos");
+bar.addWidget("org.dotos.menu");
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");
@@ -25,6 +23,10 @@ dock.height = 64;
 dock.floating = true;
 dock.alignment = "center";
 dock.lengthMode = "fit";
+
+var apps = dock.addWidget("org.kde.plasma.kickoff");
+apps.currentConfigGroup = ["General"];
+apps.writeConfig("icon", "dotos");
 
 var tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];

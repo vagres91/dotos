@@ -1,0 +1,5 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": { "Id": "org.dotos.menu", "Name": "Dotos menu", "Description": "The logo in the top bar: system menu, and the wheel switches desktops", "Icon": "dotos", "Category": "Application Launchers", "License": "GPL-2.0+", "Version": "0.1" },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}
