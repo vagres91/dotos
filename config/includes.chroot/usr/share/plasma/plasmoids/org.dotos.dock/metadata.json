@@ -1,0 +1,5 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": { "Id": "org.dotos.dock", "Name": "Dotos dock", "Description": "The dock: launcher button, pinned apps and open windows", "Icon": "dotos", "Category": "Windows and Tasks", "License": "GPL-2.0+", "Version": "0.2" },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

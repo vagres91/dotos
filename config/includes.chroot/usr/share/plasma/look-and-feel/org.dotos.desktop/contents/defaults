@@ -5,10 +5,10 @@ widgetStyle=Breeze
 ColorScheme=Dotos
 
 [kdeglobals][Icons]
-Theme=breeze-dark
+Theme=Dotos
 
 [plasmarc][Theme]
-name=default
+name=dotos
 
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.kwin.aurorae

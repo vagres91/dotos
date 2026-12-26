@@ -1,5 +1,59 @@
 #!/bin/sh
-# Friendly names in the boot menu of the USB stick.
+# The boot menu of the USB stick / ISO, like the preview: Dotos, Windows (when the computer has it),
+# "Dotos, more options" (safe graphics, recovery) and Computer setup (UEFI firmware settings).
+# The names stay readable in the plain-text menu; the themed menu shows each row's picture (icons/<class>.png).
 set -e
 f=boot/grub/grub.cfg
-sed -i -e 's/"Live system ([^"]*fail-safe[^"]*)"/"Start Dotos (safe mode)"/' -e 's/"Live system ([^"]*)"/"Start Dotos"/' "$f"
+[ -f "$f" ] || exit 0
+
+# The kernel and initrd lines live-build wrote for the normal and the fail-safe entries
+entry() {
+    awk -v want="$1" '
+        /^[ \t]*menuentry/ { on = (index($0, "fail-safe") ? want == "safe" : want == "normal" && index($0, "Live system")) ; if (on) n = 0 }
+        on && /^[ \t]*(linux|initrd)[ \t]/ { sub(/^[ \t]*/, "\t"); print; n++ }
+        on && /^[ \t]*}/ { if (n) exit; on = 0 }' "$f"
+}
+normal=$(entry normal)
+safe=$(printf "%s\n" "$normal" | sed "/linux/s/ quiet splash/ nomodeset/")
+if [ -z "$normal" ]; then
+    echo "boot menu: no live entry found, keeping live-build's menu"
+    exit 0
+fi
+recovery=$(printf '%s\n' "$normal" | sed '/linux/s/ quiet splash/ systemd.unit=multi-user.target/')
+
+# Everything before the first entry: settings, theme, fonts
+head=$(awk '/^[ \t]*(menuentry|submenu)/ { exit } { print }' "$f")
+
+cat > "$f" <<CFG
+$head
+
+menuentry "Dotos  -  Start normally" --class dotos --id dotos {
+$normal
+}
+if [ "\${grub_platform}" = "efi" ]; then
+	if search --no-floppy --file --set=winroot /EFI/Microsoft/Boot/bootmgfw.efi; then
+		menuentry "Windows  -  Your other system" --class windows --id windows {
+			search --no-floppy --file --set=root /EFI/Microsoft/Boot/bootmgfw.efi
+			chainloader /EFI/Microsoft/Boot/bootmgfw.efi
+		}
+	fi
+fi
+submenu "Dotos, more options  -  Safe graphics and recovery" --class more --id more {
+	menuentry "Dotos, safe graphics  -  If the screen stays black" --class safe --id safe {
+$safe
+	}
+	menuentry "Dotos, recovery  -  Repair the system (text console)" --class recovery --id recovery {
+$recovery
+	}
+	menuentry "Back  -  All systems" --class back {
+		configfile /boot/grub/grub.cfg
+	}
+}
+if [ "\${grub_platform}" = "efi" ]; then
+	menuentry "Computer setup  -  UEFI firmware settings" --class setup --id setup {
+		fwsetup
+	}
+fi
+CFG
+echo "boot menu written:"
+cat "$f"

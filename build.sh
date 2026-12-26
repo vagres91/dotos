@@ -14,26 +14,21 @@ lb config \
   --binary-images iso-hybrid --bootloaders "grub-pc grub-efi" --memtest none \
   --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 15 \
   --iso-application Dotos --iso-volume DOTOS --iso-publisher Dotos --image-name dotos \
-  --bootappend-live "boot=live components quiet splash username=dotos hostname=dotos user-fullname=Dotos user-default-groups=audio,cdrom,dip,floppy,video,plugdev,netdev,bluetooth,sudo"
+  --bootappend-live "boot=live components quiet splash noautologin username=dotos hostname=dotos user-fullname=Dotos user-default-groups=audio,cdrom,dip,floppy,video,plugdev,netdev,bluetooth,sudo"
 
 # Boot menu: Debian's files with the Dotos theme on top.
 theme=config/includes.chroot/usr/share/grub/themes/dotos
 fonts=config/includes.chroot/usr/share/fonts/truetype/dm-sans
 grub-mkfont -n "DM Sans" -s 16 -o $theme/dm16.pf2 $fonts/DMSans-Regular.ttf
-grub-mkfont -n "DM Sans" -s 20 -o $theme/dm20.pf2 $fonts/DMSans-Regular.ttf
-grub-mkfont -n "DM Sans" -b -s 32 -o $theme/dm32.pf2 $fonts/DMSans-Bold.ttf
 mkdir -p config/bootloaders
 cp -rL /usr/share/live/build/bootloaders/grub-pc config/bootloaders/
-sed -i -e 's/gfxmode=800x600/gfxmode=1920x1080,1280x720,auto/' -e '/^play /d' config/bootloaders/grub-pc/config.cfg
-sed -i "s/'Utilities...'/'More options'/" config/bootloaders/grub-pc/grub.cfg
+sed -i -e 's/gfxmode=800x600/gfxmode=1920x1080,1600x900,1280x720,1024x768,auto/' -e '/^play /d' config/bootloaders/grub-pc/config.cfg
 rm -rf config/bootloaders/grub-pc/live-theme
 cp -r $theme config/bootloaders/grub-pc/live-theme
 cat > config/bootloaders/grub-pc/theme.cfg <<'T'
 insmod png
 insmod gfxmenu
 loadfont /boot/grub/live-theme/dm16.pf2
-loadfont /boot/grub/live-theme/dm20.pf2
-loadfont /boot/grub/live-theme/dm32.pf2
 set theme=/boot/grub/live-theme/theme.txt
 export theme
 set timeout=10

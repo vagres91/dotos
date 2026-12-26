@@ -1,0 +1,13 @@
+module org.dotos.ui
+singleton Theme 1.0 Theme.qml
+Glyph 1.0 Glyph.qml
+Logo 1.0 Logo.qml
+Round 1.0 Round.qml
+CoreView 1.0 CoreView.qml
+DockView 1.0 DockView.qml
+LauncherView 1.0 LauncherView.qml
+CalendarView 1.0 CalendarView.qml
+MenuButton 1.0 MenuButton.qml
+Apps 1.0 Apps.js
+Orbit 1.0 Orbit.qml
+Door 1.0 Door.qml

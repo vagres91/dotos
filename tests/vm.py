@@ -30,15 +30,26 @@ def key(*k): q("send-key", keys=[{"type": "qcode", "data": x} for x in k]); time
 MAP = {" ": ["spc"], "/": ["slash"], ".": ["dot"], "-": ["minus"], ";": ["semicolon"], "\n": ["ret"]}
 def typ(t):
     for c in t: key(*(MAP.get(c) or (["shift", c.lower()] if c.isupper() else [c])))
+def click(x, y):  # x, y in screen pixels (1920 x 1080)
+    q("input-send-event", events=[{"type": "abs", "data": {"axis": "x", "value": int(x * 32767 / 1920)}},
+                                  {"type": "abs", "data": {"axis": "y", "value": int(y * 32767 / 1080)}}])
+    time.sleep(0.3)
+    for down in (True, False):
+        q("input-send-event", events=[{"type": "btn", "data": {"down": down, "button": "left"}}]); time.sleep(0.1)
 def log(): return open(serial, errors="replace").read() if os.path.exists(serial) else ""
 
 for i in range(8): shot(f"boot-{i:02d}"); time.sleep(1)   # boot menu
 key("ret")
 for i in range(8, 34): shot(f"boot-{i:02d}"); time.sleep(1.5)
-time.sleep(40); shot("desktop")
+time.sleep(20); shot("login")
+key("ret"); time.sleep(4); shot("login-enter")      # the live user has no password: Enter logs in
+time.sleep(30); shot("desktop")
 ok = True
 if mode == "uefi":
-    key("meta_l"); time.sleep(4); typ("music"); time.sleep(3); shot("core"); key("esc"); key("esc"); time.sleep(1)
+    key("meta_l"); time.sleep(4); shot("core-open"); typ("music"); time.sleep(3); shot("core"); key("esc"); key("esc"); time.sleep(1)
+    click(42, 450); time.sleep(3); shot("launcher"); key("esc"); time.sleep(1)   # the logo at the top of the dock
+    click(24, 17); time.sleep(3); shot("logo-menu"); key("esc"); time.sleep(1)
+    click(1880, 17); time.sleep(3); shot("calendar"); key("esc"); time.sleep(1)
     key("ctrl", "alt", "t"); time.sleep(8); shot("terminal")
     typ("sudo mount -L DOTOSTEST /mnt; bash /mnt/guest.sh\n")
     seen, end = set(), time.time() + 420
@@ -49,7 +60,7 @@ if mode == "uefi":
     shot("final")
     text = log(); print(text)
     if "BEGIN Dotos" not in text: print("NOTE: the system name is not Dotos")
-    ok = "BEGIN " in text and "END" in text.splitlines() and "NOT RUNNING" not in text and len(seen) == 9
+    ok = "BEGIN " in text and "END" in text.splitlines() and "NOT RUNNING" not in text and len(seen) == 10
 q("quit")
 vm.wait(20)
 sys.exit(0 if ok else 1)

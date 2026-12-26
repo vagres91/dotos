@@ -1,2 +1,4 @@
+# Typing on the desktop does not open a search; only Super opens Core.
 [General]
+ActivateWhenTypingOnDesktop=false
 FreeFloating=true

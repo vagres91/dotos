@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Dotos
+Description=Dotos login: the moving Orbit wallpaper, a big clock and one round password box
+Author=vagres
+License=GPL-2.0+
+Type=sddm-theme
+Version=0.2
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=dotos
+Theme-API=2.0
+QtVersion=6

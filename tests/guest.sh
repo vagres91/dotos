@@ -23,5 +23,12 @@ for a in edu music tv media star link iptv pdev store; do
   say "SHOT $a"; sleep 4
   pkill -x dotbase; sleep 2
 done
+# Surf, the test browser
+dotos-surf >/tmp/surf.log 2>&1 &
+sleep 12
+if pgrep -f dotos-surf >/dev/null; then say "APP surf running"; else say "APP surf NOT RUNNING: $(tail -5 /tmp/surf.log | tr '\n' ';')"; fi
+say "SHOT surf"; sleep 4
+pkill -f dotos-surf; sleep 2
+say "PLASMA LOG AFTER: $(journalctl --user -b -q --no-pager 2>/dev/null | grep -iE 'org.dotos|org/dotos|qml' | grep -iE 'error|warn|cannot|not' | tail -25 | cut -c1-300 | tr '\n' '|')"
 say "JOURNAL: $(journalctl -b -p err --no-pager -q | tail -25 | tr '\n' '|')"
 say "END"

@@ -3,6 +3,7 @@ import QtQuick
 import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
 import org.kde.taskmanager as TaskManager
+import org.dotos.ui
 
 WallpaperItem {
     id: root
@@ -40,6 +41,9 @@ WallpaperItem {
         }
     }
 
+    Component { id: orbit; Orbit {} }
+    Component { id: door; Door {} }
+
     Rectangle {
         anchors.fill: parent
         color: "#0a0b0f"
@@ -53,7 +57,7 @@ WallpaperItem {
 
             Loader {
                 anchors.fill: parent
-                source: root.configuration.Scene === "door" ? "Door.qml" : "Orbit.qml"
+                sourceComponent: root.configuration.Scene === "door" ? door : orbit
                 onLoaded: item.moving = Qt.binding(() => root.moving)
             }
         }

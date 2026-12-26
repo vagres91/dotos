@@ -49,7 +49,7 @@ ark
 gwenview
 kcalc
 kde-spectacle
-firefox-esr
+
 udisks2
 ntfs-3g
 exfatprogs
@@ -95,3 +95,14 @@ firmware-mediatek
 firmware-nvidia-graphics
 intel-microcode
 amd64-microcode
+
+# Dotos desktop parts (top bar, Core, dock, login) and the Surf test browser
+milou
+plasma-integration
+qml6-module-qtquick
+qml6-module-qtquick-window
+qml6-module-qtquick-shapes
+qml6-module-qtqml-workerscript
+qml6-module-qtwebengine
+python3-pyqt6
+python3-pyqt6.qtwebengine

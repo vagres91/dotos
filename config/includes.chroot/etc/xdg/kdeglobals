@@ -1,4 +1,5 @@
 [General]
+BrowserApplication=dotos-surf.desktop
 ColorScheme=Dotos
 Name=Dotos
 AccentColor=93,103,238
@@ -9,7 +10,7 @@ smallestReadableFont=DM Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 TerminalApplication=konsole
 
 [Icons]
-Theme=breeze-dark
+Theme=Dotos
 
 [KDE]
 LookAndFeelPackage=org.dotos.desktop

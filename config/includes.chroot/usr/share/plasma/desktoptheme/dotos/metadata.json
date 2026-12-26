@@ -1,0 +1,5 @@
+{
+  "KPackageStructure": "Plasma/Theme",
+  "KPlugin": { "Id": "dotos", "Name": "Dotos", "Description": "Glass top bar; the dock draws itself", "License": "GPL-2.0+", "Version": "0.2", "Authors": [{ "Name": "vagres" }] },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

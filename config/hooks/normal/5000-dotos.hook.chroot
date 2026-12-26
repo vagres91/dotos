@@ -8,8 +8,14 @@ echo 'LOGO=dotos' >> /usr/lib/os-release
 rm -f /etc/os-release
 cp /usr/lib/os-release /etc/os-release
 
-# Login screen background
-printf '[General]\nbackground=/usr/share/wallpapers/Dotos/contents/images/3840x2160.png\ntype=image\n' > /usr/share/sddm/themes/breeze/theme.conf.user
+# Icons for the Dotos icon theme
+gtk-update-icon-cache -f -q /usr/share/icons/Dotos 2>/dev/null || true
+
+# Surf is the web browser
+update-desktop-database -q /usr/local/share/applications 2>/dev/null || true
+xdg-mime default dotos-surf.desktop x-scheme-handler/http x-scheme-handler/https text/html 2>/dev/null || true
+mkdir -p /etc/xdg
+printf '[Default Applications]\nx-scheme-handler/http=dotos-surf.desktop\nx-scheme-handler/https=dotos-surf.desktop\ntext/html=dotos-surf.desktop\n' > /etc/xdg/mimeapps.list
 
 # Flathub is ready to use, nothing to add by hand
 mkdir -p /etc/flatpak/remotes.d

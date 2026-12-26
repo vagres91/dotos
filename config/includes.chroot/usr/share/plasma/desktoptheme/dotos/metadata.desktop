@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Dotos
+X-KDE-PluginInfo-Name=dotos
+
+[Settings]
+FallbackTheme=breeze-dark
+
+[ContrastEffect]
+enabled=false
+
+[BlurBehindEffect]
+enabled=false

@@ -40,17 +40,33 @@ for (let i = 0; i < worlds.length; i++) await draw(`${ply}dot${i}.png`, 14, 14, 
 await draw(ply + 'entry.png', 420, 48, '<div style="width:420px;height:48px;border-radius:12px;background:#07080b;border:1px solid #2a2c33"></div>');
 await draw(ply + 'bullet.png', 10, 10, '<div style="width:10px;height:10px;border-radius:50%;background:#ecedf2"></div>');
 
-// Boot menu (GRUB).
+// Boot menu (GRUB), like the preview's "Choose your system." (#s-boot in os.css).
+// GRUB cannot draw two lines or two fonts in one row, so each row's circle, title and
+// subtitle are one picture (the row's icon); the row's own text is see-through.
 const grub = 'usr/share/grub/themes/dotos/';
-await draw(grub + 'background.png', 1920, 1080, `<div style="position:absolute;inset:0;${night}"></div>`, false);
-await draw(grub + 'logo.png', 150, 150, `<img src="${logo}" style="width:150px">`);
-// The selected row is a 9-slice rounded box with a 2px light under it, like a DotBase door.
-const s = 14;
-const box = `<div style="width:${s * 3}px;height:${s * 3}px;border-radius:${s}px;background:#1d212b;border:1px solid #3a3e4a"></div>`;
-const parts = { nw: [0, 0], n: [s, 0], ne: [2 * s, 0], w: [0, s], c: [s, s], e: [2 * s, s], sw: [0, 2 * s], s: [s, 2 * s], se: [2 * s, 2 * s] };
-for (const [k, [x, y]] of Object.entries(parts)) await draw(`${grub}select_${k}.png`, s, s, `<div style="position:absolute;left:${-x}px;top:${-y}px">${box}</div>`);
-const icon = (svg) => `<svg width="32" height="32" viewBox="0 0 32 32">${svg}</svg>`;
-await draw(grub + 'icons/dotos.png', 32, 32, `<img src="${logo}" style="width:30px;margin:1px">`);
-await draw(grub + 'icons/windows.png', 32, 32, icon('<g fill="#2f93d6"><rect x="4" y="4" width="11" height="11" rx="2"/><rect x="17" y="4" width="11" height="11" rx="2"/><rect x="4" y="17" width="11" height="11" rx="2"/><rect x="17" y="17" width="11" height="11" rx="2"/></g>'));
-await draw(grub + 'icons/gnu-linux.png', 32, 32, icon('<circle cx="16" cy="16" r="11" fill="none" stroke="#f2b01e" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="#f2b01e"/>'));
+for (const f of fs.readdirSync(path.join(inc, grub, 'icons'))) fs.unlinkSync(path.join(inc, grub, 'icons', f));
+const dm = w => `@font-face{font-family:DM;font-weight:${w};src:url(data:font/ttf;base64,${fs.readFileSync(path.join(inc, 'usr/share/fonts/truetype/dm-sans/DMSans-' + { 400: 'Regular', 700: 'Bold' }[w] + '.ttf')).toString('base64')})}`;
+const fonts = `<style>${dm(400)}${dm(700)}body{font-family:DM;color:#ecedf2}</style>`;
+const ICONS = (await import(path.join(root, 'tools/icons.mjs'))).default;
+const line = (n, c, size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n].replace(/currentColor/g, c)}</svg>`;
+await draw(grub + 'background.png', 1920, 1080, '<div style="position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 112%,#2a2d38,#0a0b0f)"></div>', false);
+await draw(grub + 'head.png', 640, 132, `${fonts}<div style="display:flex;flex-direction:column;align-items:center"><img src="${logo}" style="width:72px;height:72px;object-fit:contain;margin-bottom:14px"><h1 style="font-size:42px;font-weight:700;letter-spacing:-.03em;line-height:46px;white-space:nowrap">Choose your system<i style="color:#6d7284;font-style:normal">.</i></h1></div>`);
+const rows = {
+  dotos: ['Dotos', 'Start normally', `<img src="${logo}" style="width:26px;height:26px;object-fit:contain;margin-top:2px">`],
+  windows: ['Windows', 'Your other system', line('windows', '#2f93d6')],
+  os: ['Other system', 'Another system on this computer', line('cpu', '#9a9fb0')],
+  more: ['Dotos, more options', 'Safe graphics and recovery', line('sliders', '#8b4af0')],
+  safe: ['Dotos, safe graphics', 'If the screen stays black', line('monitor', '#19c0e6')],
+  recovery: ['Dotos, recovery', 'Repair the system', line('shield', '#ff5b37')],
+  back: ['Back', 'All systems', line('left', '#ecedf2')],
+  setup: ['Computer setup', 'UEFI firmware settings', line('cpu', '#f2b01e')],
+};
+for (const [k, [t, sub, ic]] of Object.entries(rows))
+  await draw(`${grub}icons/${k}.png`, 480, 64, `${fonts}<div style="display:flex;align-items:center;gap:14px;height:64px;padding-left:10px"><span style="width:44px;height:44px;border-radius:50%;background:#171a22;display:grid;place-items:center;flex:none">${ic}</span><div style="line-height:1.3"><b style="display:block;font-size:17px">${t}</b><small style="font-size:14px;color:#9a9fb0">${sub}</small></div></div>`);
+// The selected row: a 9-slice box (#111319, light border, 14 px corners). The right edge carries the dot.
+const s = 14, mid = 36, dot = 34;
+const box = (w, h) => `<div style="width:${w}px;height:${h}px;border-radius:${s}px;background:#111319;border:1px solid #ecedf229;position:relative"><i style="position:absolute;right:18px;top:${h / 2 - 3.5}px;width:7px;height:7px;border-radius:50%;background:#ecedf2"></i></div>`;
+const W = s + 20 + dot, H = 2 * s + mid;
+const parts = { nw: [0, 0, s, s], n: [s, 0, 20, s], ne: [W - dot, 0, dot, s], w: [0, s, s, mid], c: [s, s, 20, mid], e: [W - dot, s, dot, mid], sw: [0, s + mid, s, s], s: [s, s + mid, 20, s], se: [W - dot, s + mid, dot, s] };
+for (const [k, [x, y, w, h]] of Object.entries(parts)) await draw(`${grub}select_${k}.png`, w, h, `<div style="position:absolute;left:${-x}px;top:${-y}px">${box(W, H)}</div>`);
 await browser.close();

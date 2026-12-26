@@ -1,0 +1,5 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": { "Id": "org.dotos.clock", "Name": "Dotos clock", "Description": "Time and date, with a calendar", "Icon": "dotos", "Category": "Date and Time", "License": "GPL-2.0+", "Version": "0.2" },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

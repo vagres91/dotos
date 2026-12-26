@@ -1,19 +1,31 @@
-# Dotos boot menu. Shown when Dotos shares the computer with another system, and on the USB/ISO.
+# Dotos boot menu, like the preview: "Choose your system."
+# Each row's picture (icons/<class>.png) holds its circle, title and subtitle; the row text itself is see-through,
+# so the plain-text menu (when pictures cannot load) still shows the names.
 title-text: ""
 desktop-image: "background.png"
 desktop-color: "#0a0b0f"
-terminal-font: "Unknown Regular 16"
+terminal-font: "DM Sans Regular 16"
 
-+ image { left = 50%-75 top = 14% width = 150 height = 150 file = "logo.png" }
-+ label { left = 0 top = 34% width = 100% align = "center" text = "Choose where to go." font = "DM Sans Bold 32" color = "#ecedf2" }
++ image { left = 50%-320 top = 50%-290 width = 640 height = 132 file = "head.png" }
 + boot_menu {
-  left = 50%-300 top = 44% width = 600 height = 38%
-  item_font = "DM Sans Regular 20" item_color = "#9a9fb0"
-  selected_item_font = "DM Sans Regular 20" selected_item_color = "#ffffff"
-  item_height = 48 item_padding = 14 item_spacing = 10
-  icon_width = 28 icon_height = 28 item_icon_space = 16
+  left = 50%-280 top = 50%-132 width = 560 height = 300
+  item_font = "DM Sans Regular 16" item_color = "#00000000"
+  selected_item_font = "DM Sans Regular 16" selected_item_color = "#00000000"
+  item_height = 64 item_padding = 0 item_spacing = 8
+  icon_width = 480 icon_height = 64 item_icon_space = 0
+  menu_pixmap_style = ""
   selected_item_pixmap_style = "select_*.png"
   scrollbar = false
 }
-+ label { id = "__timeout__" left = 0 top = 86% width = 100% align = "center" text = "Starting in %d s" font = "DM Sans Regular 16" color = "#646a7b" }
-+ label { left = 0 top = 91% width = 100% align = "center" text = "Up and Down to choose, Enter to start" font = "DM Sans Regular 16" color = "#646a7b" }
++ progress_bar {
+  id = "__timeout__"
+  left = 50%-280 top = 50%+186 width = 560 height = 3
+  fg_color = "#ecedf2" bg_color = "#171a22" border_color = "#171a22"
+  show_text = false
+}
++ label {
+  id = "__timeout__"
+  left = 50%-300 top = 50%+202 width = 600 align = "center"
+  text = "Dotos starts in %d seconds. Press an arrow key to stop the timer."
+  font = "DM Sans Regular 16" color = "#9a9fb0"
+}
