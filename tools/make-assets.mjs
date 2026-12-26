@@ -74,12 +74,20 @@ const rows = {
 };
 for (const [k, [t, sub, ic]] of Object.entries(rows))
   await draw(`${grub}icons/${k}.png`, 480, 64, `${fonts}<div style="display:flex;align-items:center;gap:14px;height:64px;padding-left:10px"><span style="width:44px;height:44px;border-radius:50%;background:#171a22;display:grid;place-items:center;flex:none">${ic}</span><div style="line-height:1.3"><b style="display:block;font-size:17px">${t}</b><small style="font-size:14px;color:#9a9fb0">${sub}</small></div></div>`);
-// The selected row: a 9-slice box (#111319, light border, 14 px corners). The right edge carries the dot.
-const s = 14, mid = 36, dot = 34;
-const box = (w, h) => `<div style="width:${w}px;height:${h}px;border-radius:${s}px;background:#111319;border:1px solid #ecedf229;position:relative"><i style="position:absolute;right:18px;top:${h / 2 - 3.5}px;width:7px;height:7px;border-radius:50%;background:#ecedf2"></i></div>`;
-const W = s + 20 + dot, H = 2 * s + mid;
-const parts = { nw: [0, 0, s, s], n: [s, 0, 20, s], ne: [W - dot, 0, dot, s], w: [0, s, s, mid], c: [s, s, 20, mid], e: [W - dot, s, dot, mid], sw: [0, s + mid, s, s], s: [s, s + mid, 20, s], se: [W - dot, s + mid, dot, s] };
-for (const [k, [x, y, w, h]] of Object.entries(parts)) await draw(`${grub}select_${k}.png`, w, h, `<div style="position:absolute;left:${-x}px;top:${-y}px">${box(W, H)}</div>`);
+// The selected row: left, middle and right slices only, exactly one row high, so GRUB never stretches the
+// corners or the dot and never shifts the rows (n/s slices make the row grow). The right slice carries the dot.
+for (const f of fs.readdirSync(path.join(inc, grub))) if (/^select_/.test(f)) fs.unlinkSync(path.join(inc, grub, f));
+{
+  const H = 64, L = 14, R = 34, W = L + 20 + R;
+  const box = `<div style="width:${W}px;height:${H}px;border-radius:14px;background:#111319;border:1px solid #ecedf229;position:relative"><i style="position:absolute;right:18px;top:${H / 2 - 3.5}px;width:7px;height:7px;border-radius:50%;background:#ecedf2"></i></div>`;
+  for (const [k, x, w] of [['w', 0, L], ['c', L, 20], ['e', W - R, R]]) await draw(`${grub}select_${k}.png`, w, H, `<div style="position:absolute;left:${-x}px;top:0">${box}</div>`);
+}
+// The timer: a 3 px line with the hint under it, as pictures (with Secure Boot GRUB cannot load fonts,
+// and a progress bar without pictures is at least 28 px thick). The hint goes away with the timer.
+const track = c => `<div style="height:3px;border-radius:3px;background:${c}"></div>`;
+await draw(grub + 'track_c.png', 560, 48, `${fonts}${track('#171a22')}<p style="margin-top:13px;text-align:center;font-size:14px;line-height:20px;color:#9a9fb0">Dotos starts when the line fills up. Press an arrow key to stop the timer.</p>`);
+await draw(grub + 'fill_c.png', 560, 48, track('#ecedf2'));
+
 // Installer (Calamares) pictures
 const cal = 'etc/calamares/branding/dotos/';
 await draw(cal + 'logo.png', 256, 256, `<img src="${logo}" style="width:220px;margin:18px">`);

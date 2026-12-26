@@ -1,6 +1,7 @@
 # Dotos boot menu, like the preview: "Choose your system."
 # Each row's picture (icons/<class>.png) holds its circle, title and subtitle; the row text itself is see-through,
 # so the plain-text menu (when pictures cannot load) still shows the names.
+# The selected row uses only w/c/e slices, one row high; the timer and its hint are pictures (no fonts needed).
 title-text: ""
 desktop-image: "background.png"
 desktop-color: "#0a0b0f"
@@ -19,13 +20,7 @@ terminal-font: "DM Sans Regular 16"
 }
 + progress_bar {
   id = "__timeout__"
-  left = 50%-280 top = 50%+186 width = 560 height = 3
-  fg_color = "#ecedf2" bg_color = "#171a22" border_color = "#171a22"
+  left = 50%-280 top = 50%+182 width = 560 height = 48
+  bar_style = "track_*.png" highlight_style = "fill_*.png"
   show_text = false
-}
-+ label {
-  id = "__timeout__"
-  left = 50%-300 top = 50%+202 width = 600 align = "center"
-  text = "Dotos starts in %d seconds. Press an arrow key to stop the timer."
-  font = "DM Sans Regular 16" color = "#9a9fb0"
 }
