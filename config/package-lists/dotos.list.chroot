@@ -34,7 +34,6 @@ breeze-gtk-theme
 breeze-icon-theme
 kde-config-gtk-style
 appmenu-gtk3-module
-krunner
 plymouth
 libgl1-mesa-dri
 mesa-va-drivers
