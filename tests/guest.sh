@@ -1,0 +1,22 @@
+#!/bin/bash
+# Runs inside the booted Dotos. Reports on the serial port and opens every app.
+say() { echo "$*" | sudo tee /dev/ttyS0 >/dev/null; }
+sudo systemctl stop serial-getty@ttyS0 2>/dev/null
+say "BEGIN $(. /etc/os-release; echo $PRETTY_NAME) kernel $(uname -r) session $XDG_SESSION_TYPE"
+say "FAILED UNITS: $(systemctl --failed --no-legend --plain | tr '\n' ';')"
+say "SNAP: $(snap version 2>&1 | tr '\n' ';')"
+say "MEM: $(free -m | sed -n 2p)"
+say "BOOT: $(systemd-analyze 2>&1 | head -1)"
+say "FONT: $(fc-match 'DM Sans')"
+say "SOUND: $(wpctl status 2>&1 | grep -A3 Sinks | tr '\n' ';')"
+mkdir -p ~/Documents/DotBase/{Music,TV/Movies}
+cp /mnt/*.mp3 ~/Documents/DotBase/Music/; cp /mnt/*.mp4 ~/Documents/DotBase/TV/Movies/
+for a in edu music tv media star link iptv pdev store; do
+  gio launch /usr/local/share/applications/dotbase-$a.desktop >/tmp/$a.log 2>&1 &
+  sleep 12
+  if pgrep -x dotbase >/dev/null; then say "APP $a running"; else say "APP $a NOT RUNNING: $(tail -3 /tmp/$a.log | tr '\n' ';')"; fi
+  say "SHOT $a"; sleep 4
+  pkill -x dotbase; sleep 2
+done
+say "JOURNAL: $(journalctl -b -p err --no-pager -q | tail -25 | tr '\n' '|')"
+say "END"

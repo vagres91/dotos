@@ -1,0 +1,19 @@
+# Dotos boot menu. Shown when Dotos shares the computer with another system, and on the USB/ISO.
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#0a0b0f"
+terminal-font: "Unknown Regular 16"
+
++ image { left = 50%-75 top = 14% width = 150 height = 150 file = "logo.png" }
++ label { left = 0 top = 34% width = 100% align = "center" text = "Choose where to go." font = "DM Sans Bold 32" color = "#ecedf2" }
++ boot_menu {
+  left = 50%-300 top = 44% width = 600 height = 38%
+  item_font = "DM Sans Regular 20" item_color = "#9a9fb0"
+  selected_item_font = "DM Sans Regular 20" selected_item_color = "#ffffff"
+  item_height = 48 item_padding = 14 item_spacing = 10
+  icon_width = 28 icon_height = 28 item_icon_space = 16
+  selected_item_pixmap_style = "select_*.png"
+  scrollbar = false
+}
++ label { id = "__timeout__" left = 0 top = 86% width = 100% align = "center" text = "Starting in %d s" font = "DM Sans Regular 16" color = "#646a7b" }
++ label { left = 0 top = 91% width = 100% align = "center" text = "Up and Down to choose, Enter to start" font = "DM Sans Regular 16" color = "#646a7b" }

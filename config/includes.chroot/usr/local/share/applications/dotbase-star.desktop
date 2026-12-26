@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DotBase Star
+Comment=Sky, stars and the Moon
+Exec=dotbase --app star
+Icon=dotbase-star
+Terminal=false
+Categories=Education;Science;
+StartupNotify=false

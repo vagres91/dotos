@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DotBase Edu
+Comment=Your courses and lessons
+Exec=dotbase --app edu
+Icon=dotbase-edu
+Terminal=false
+Categories=Education;
+StartupNotify=false

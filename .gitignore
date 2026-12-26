@@ -1,0 +1,9 @@
+/dotos.iso*
+/chroot*
+/binary*
+/.build/
+/cache/
+/local/
+/auto/
+/shots/
+*.pf2

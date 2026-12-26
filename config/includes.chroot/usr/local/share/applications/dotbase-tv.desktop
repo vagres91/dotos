@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DotBase TV
+Comment=Your movies, series and recordings
+Exec=dotbase --app tv
+Icon=dotbase-tv
+Terminal=false
+Categories=AudioVideo;Video;Player;
+StartupNotify=false

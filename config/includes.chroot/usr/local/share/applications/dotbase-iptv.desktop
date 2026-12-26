@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DotBase IPTV
+Comment=Live TV channels from your lists
+Exec=dotbase --app iptv
+Icon=dotbase-iptv
+Terminal=false
+Categories=AudioVideo;Video;
+StartupNotify=false

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DotBase Link
+Comment=Saved web pages, favorites and a private browser
+Exec=dotbase --app link
+Icon=dotbase-link
+Terminal=false
+Categories=Network;
+StartupNotify=false

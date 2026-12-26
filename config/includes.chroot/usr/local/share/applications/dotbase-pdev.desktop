@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Pdev
+Comment=PDF, Word and Excel tools
+Exec=dotbase --app pdev %F
+Icon=dotbase-pdev
+Terminal=false
+Categories=Office;
+StartupNotify=false
+MimeType=application/pdf;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/msword;application/vnd.oasis.opendocument.text;application/rtf;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.ms-excel;application/vnd.oasis.opendocument.spreadsheet;text/csv;

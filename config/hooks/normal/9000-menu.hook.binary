@@ -1,0 +1,5 @@
+#!/bin/sh
+# Friendly names in the boot menu of the USB stick.
+set -e
+f=boot/grub/grub.cfg
+sed -i -e 's/"Live system ([^"]*fail-safe[^"]*)"/"Start Dotos (safe mode)"/' -e 's/"Live system ([^"]*)"/"Start Dotos"/' "$f"

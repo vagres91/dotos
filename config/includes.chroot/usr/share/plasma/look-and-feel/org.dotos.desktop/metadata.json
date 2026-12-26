@@ -1,0 +1,5 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": { "Id": "org.dotos.desktop", "Name": "Dotos", "Description": "A quiet room at night", "License": "GPL-2.0+", "Version": "0.1" },
+  "X-Plasma-APIVersion": "2"
+}

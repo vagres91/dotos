@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DotBase Store
+Comment=Install and update apps
+Exec=dotbase --app store
+Icon=dotbase-store
+Terminal=false
+Categories=System;PackageManager;
+StartupNotify=false

@@ -1,0 +1,67 @@
+# Every DotBase app is the same program, so match the window title to give each its own icon.
+[General]
+count=9
+rules=1,2,3,4,5,6,7,8,9
+
+[1]
+Description=DotBase Edu icon
+desktopfile=dotbase-edu
+desktopfilerule=2
+title=DotBase Edu
+titlematch=1
+
+[2]
+Description=DotBase Music icon
+desktopfile=dotbase-music
+desktopfilerule=2
+title=DotBase Music
+titlematch=1
+
+[3]
+Description=DotBase TV icon
+desktopfile=dotbase-tv
+desktopfilerule=2
+title=DotBase TV
+titlematch=1
+
+[4]
+Description=DotBase Media icon
+desktopfile=dotbase-media
+desktopfilerule=2
+title=DotBase Media
+titlematch=1
+
+[5]
+Description=DotBase Star icon
+desktopfile=dotbase-star
+desktopfilerule=2
+title=DotBase Star
+titlematch=1
+
+[6]
+Description=DotBase Link icon
+desktopfile=dotbase-link
+desktopfilerule=2
+title=DotBase Link
+titlematch=1
+
+[7]
+Description=DotBase IPTV icon
+desktopfile=dotbase-iptv
+desktopfilerule=2
+title=DotBase IPTV
+titlematch=1
+
+[8]
+Description=Pdev icon
+desktopfile=dotbase-pdev
+desktopfilerule=2
+title=DotBase Pdev
+titlematch=1
+
+[9]
+Description=DotBase Store icon
+desktopfile=dotbase-store
+desktopfilerule=2
+title=DotBase Store
+titlematch=1

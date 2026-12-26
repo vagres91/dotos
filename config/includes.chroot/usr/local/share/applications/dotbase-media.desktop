@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DotBase Media
+Comment=Your photos and videos
+Exec=dotbase --app media
+Icon=dotbase-media
+Terminal=false
+Categories=Graphics;Viewer;
+StartupNotify=false

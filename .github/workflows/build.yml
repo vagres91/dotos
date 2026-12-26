@@ -1,0 +1,41 @@
+name: Build Dotos
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+concurrency:
+  group: build
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; df -h /
+      - name: Build the ISO
+        run: docker run --rm --privileged -v "$PWD:/work" -w /work debian:trixie ./build.sh
+      - name: Boot it in a virtual machine
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq qemu-system-x86 qemu-system-gui ovmf ffmpeg genisoimage
+          sudo chmod 666 /dev/kvm || true
+          mkdir -p /tmp/t && cp tests/guest.sh /tmp/t/
+          ffmpeg -loglevel error -f lavfi -i sine=440:d=60 -metadata title="Test song" -metadata artist="Dotos" /tmp/t/song.mp3
+          ffmpeg -loglevel error -f lavfi -i testsrc=d=60:s=1280x720:r=30 -f lavfi -i sine=330:d=60 -pix_fmt yuv420p -c:v libx264 -c:a aac /tmp/t/film.mp4
+          genisoimage -quiet -J -R -V DOTOSTEST -o /tmp/dotostest.iso /tmp/t
+          python3 tests/vm.py dotos.iso shots/uefi uefi
+          python3 tests/vm.py dotos.iso shots/bios bios
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots, retention-days: 5 }
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          sha256sum dotos.iso > dotos.iso.sha256
+          gh release delete v0.1-test --yes --cleanup-tag || true
+          gh release create v0.1-test dotos.iso dotos.iso.sha256 --prerelease --target "$GITHUB_SHA" \
+            --title "Dotos 0.1 test" --notes "First bootable Dotos. Runs from the ISO without installing anything."

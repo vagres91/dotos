@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Dotos
+Description=A ball shrinks to a dot, then the logo opens
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/dotos
+ScriptFile=/usr/share/plymouth/themes/dotos/dotos.script

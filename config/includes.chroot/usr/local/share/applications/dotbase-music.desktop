@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DotBase Music
+Comment=Your local music library
+Exec=dotbase --app music
+Icon=dotbase-music
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+StartupNotify=false
