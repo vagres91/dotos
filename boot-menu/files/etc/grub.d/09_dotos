@@ -30,18 +30,27 @@ run 30_uefi-firmware > /dev/null
 touch "$t/pre" "$t/kubuntu" "$t/windows" "$t/more"
 
 # Split into top-level blocks. "function x {" and other lines outside a menu block go to "pre".
+# An "if ... fi" around an entry (GRUB 2.14 does this for Windows) moves together with its entry:
+# GRUB does not accept an empty "if".
 split='
     function name(s, new, cls) { sub(/\047[^\047]*\047/, "\047" new "\047 --class " cls, s); return s }
-    !in_block && /^(menuentry|submenu) / {
-        in_block = 1; unwrap = 0; to = "more"
-        if (kind == "linux" && /^menuentry/ && !k) { k = 1; to = "kubuntu"; $0 = name($0, "Kubuntu", "dotos-kubuntu") }
-        else if (kind == "linux" && /^submenu/) { unwrap = 1; next }
-        else if (kind == "os" && /--class windows/ && !w) { w = 1; to = "windows"; $0 = name($0, "Windows", "dotos-windows") }
-        print > (t "/" to); next
+    function out(s) { if (in_if) held = held s "\n"; else print s > (t "/" to) }
+    BEGIN { to = "pre" }
+    !in_block && !in_if && /^if .*then[ \t]*$/ { in_if = 1; held = ""; to = "pre" }
+    !in_block && /^[ \t]*(menuentry|submenu) / && (in_if || /^[ms]/) {
+        match($0, /^[ \t]*/); pad = substr($0, 1, RLENGTH)
+        in_block = 1; unwrap = 0; dest = "more"
+        if (kind == "linux" && /^[ \t]*menuentry/ && !k) { k = 1; dest = "kubuntu"; $0 = name($0, "Kubuntu", "dotos-kubuntu") }
+        else if (kind == "linux" && /^submenu/ && !in_if) { unwrap = 1 }
+        else if (kind == "os" && /--class windows/ && !w) { w = 1; dest = "windows"; $0 = name($0, "Windows", "dotos-windows") }
+        if (!in_if || to == "pre") to = dest
+        if (!unwrap) out($0)
+        next
     }
-    in_block && /^}/ { in_block = 0; if (!unwrap) print > (t "/" to); next }
-    in_block { print > (t "/" to); next }
-    { print > (t "/pre") }'
+    in_block && $0 ~ ("^" pad "}[ \t]*$") { if (!unwrap) out($0); in_block = 0; if (!in_if) to = "pre"; next }
+    in_block { out($0); next }
+    in_if && /^fi[ \t]*$/ { in_if = 0; print held $0 > (t "/" to); to = "pre"; next }
+    { out($0) }'
 awk -v t="$t" -v kind=linux "$split" "$t/linux"
 mv "$t/pre" "$t/pre1"; mv "$t/more" "$t/more1"; touch "$t/pre" "$t/more"
 awk -v t="$t" -v kind=os "$split" "$t/os"

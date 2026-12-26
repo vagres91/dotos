@@ -5,7 +5,7 @@ It changes only GRUB's look and list. The bootloader itself, Windows and the par
 
 Install, in the folder with the file:
 
-    sudo apt install ./dotos-boot-menu.deb
+    sudo apt install ./dotos-boot-menu-1.1.deb
 
 Remove, which brings the old menu back:
 

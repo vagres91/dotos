@@ -1,5 +1,5 @@
 Package: dotos-boot-menu
-Version: 1.0
+Version: 1.1
 Architecture: all
 Maintainer: vagres91 <217315740+vagres91@users.noreply.github.com>
 Depends: grub2-common, os-prober
