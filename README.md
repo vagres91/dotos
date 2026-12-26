@@ -16,7 +16,8 @@ There is no installer yet, and everything you do is forgotten when you switch it
 | Apps that come with it | `config/package-lists/dotos.list.chroot` |
 | DotBase | `config/packages.chroot/` (replace the `.deb`) |
 | Colours and fonts | `config/includes.chroot/etc/xdg/kdeglobals`, `usr/share/color-schemes/Dotos.colors` |
-| Panel | `config/includes.chroot/usr/share/plasma/look-and-feel/org.dotos.desktop/` |
-| Wallpaper, boot screen and boot menu pictures | `tools/make-assets.mjs` |
+| Top bar, dock | `config/includes.chroot/usr/share/plasma/look-and-feel/org.dotos.desktop/` |
+| Wallpaper | `config/includes.chroot/usr/share/wallpapers/Dotos/` |
+| Boot screen and boot menu pictures | `tools/make-assets.mjs` |
 
 Every push to `main` builds the ISO, boots it in a virtual machine, opens every app and then publishes it.

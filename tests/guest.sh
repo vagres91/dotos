@@ -9,6 +9,8 @@ say "MEM: $(free -m | sed -n 2p)"
 say "BOOT: $(systemd-analyze 2>&1 | head -1)"
 say "FONT: $(fc-match 'DM Sans')"
 say "SOUND: $(wpctl status 2>&1 | grep -A3 Sinks | tr '\n' ';')"
+say "DECORATION: $(find /usr/lib /usr/share -iname '*aurorae*' -maxdepth 8 | head -5 | tr '\n' ' ')"
+say "SIZES: $(dpkg-query -Wf '${Installed-Size} ${Package}\n' | sort -rn | head -25 | tr '\n' ';')"
 mkdir -p ~/Documents/DotBase/{Music,TV/Movies}
 cp /mnt/*.mp3 ~/Documents/DotBase/Music/; cp /mnt/*.mp4 ~/Documents/DotBase/TV/Movies/
 for a in edu music tv media star link iptv pdev store; do

@@ -33,6 +33,8 @@ breeze
 breeze-gtk-theme
 breeze-icon-theme
 kde-config-gtk-style
+appmenu-gtk3-module
+krunner
 plymouth
 libgl1-mesa-dri
 mesa-va-drivers
@@ -64,6 +66,7 @@ bluez
 ffmpeg
 mpv
 xdg-utils
+libglib2.0-bin
 pkexec
 gstreamer1.0-plugins-base
 gstreamer1.0-plugins-good

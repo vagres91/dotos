@@ -38,7 +38,7 @@ for i in range(8, 34): shot(f"boot-{i:02d}"); time.sleep(1.5)
 time.sleep(40); shot("desktop")
 ok = True
 if mode == "uefi":
-    key("meta_l"); time.sleep(3); shot("menu"); key("esc"); time.sleep(1)
+    key("meta_l"); time.sleep(4); typ("music"); time.sleep(3); shot("core"); key("esc"); key("esc"); time.sleep(1)
     key("ctrl", "alt", "t"); time.sleep(8); shot("terminal")
     typ("sudo mount -L DOTOSTEST /mnt; bash /mnt/guest.sh\n")
     seen, end = set(), time.time() + 420

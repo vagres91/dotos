@@ -1,4 +1,4 @@
-// Draws the wallpaper, boot screen and boot menu pictures from assets/logo-white.png.
+// Draws the boot screen and boot menu pictures from assets/logo-white.png.
 // Run: node tools/make-assets.mjs   (needs playwright with chromium)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -27,13 +27,6 @@ const night = `background:${[
   glow(94, 70, 44, '#19c0e6', '1f'), glow(30, 104, 46, '#ff5b37', '29'),
 ].join(',')},#0a0b0f`;
 const worlds = ['#2f93d6', '#ff5b37', '#8b4af0', '#19c0e6', '#5d67ee', '#6a2ae0', '#e5242f', '#f2b01e', '#e2449a'];
-
-// Wallpaper: the night canvas, the logo, and one dot for each world.
-await draw('usr/share/wallpapers/Dotos/contents/images/3840x2160.png', 3840, 2160, `
-<div style="position:absolute;inset:0;${night}"></div>
-<img src="${logo}" style="position:absolute;left:1700px;top:760px;width:440px;opacity:.92">
-<div style="position:absolute;left:0;right:0;top:1290px;display:flex;justify-content:center;gap:34px">
-${worlds.map((c) => `<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join('')}</div>`, false);
 
 // Logo as an app icon and for the login and loading screens.
 await draw('usr/share/icons/hicolor/256x256/apps/dotos.png', 256, 256, `<img src="${logo}" style="width:220px;margin:22px 18px">`);

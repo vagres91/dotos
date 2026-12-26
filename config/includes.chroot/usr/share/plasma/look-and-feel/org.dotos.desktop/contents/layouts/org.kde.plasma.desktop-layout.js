@@ -1,4 +1,4 @@
-// First login: the Dotos wallpaper and one floating panel at the bottom.
+// First login: the Orbit wallpaper, a bar at the top and the dock on the left.
 var all = desktops();
 for (var i = 0; i < all.length; i++) {
     all[i].wallpaperPlugin = "org.kde.image";
@@ -6,23 +6,29 @@ for (var i = 0; i < all.length; i++) {
     all[i].writeConfig("Image", "file:///usr/share/wallpapers/Dotos/");
 }
 
-var panel = new Panel;
-panel.location = "bottom";
-panel.height = 52;
-panel.floating = true;
+var bar = new Panel;
+bar.location = "top";
+bar.height = 34;
+bar.floating = false;
 
-var menu = panel.addWidget("org.kde.plasma.kickoff");
+var menu = bar.addWidget("org.kde.plasma.kickoff");
 menu.currentConfigGroup = ["General"];
 menu.writeConfig("icon", "dotos");
-menu.currentConfigGroup = ["Shortcuts"];
-menu.writeConfig("global", "Alt+F1");
+bar.addWidget("org.kde.plasma.appmenu");
+bar.addWidget("org.kde.plasma.panelspacer");
+bar.addWidget("org.kde.plasma.systemtray");
+bar.addWidget("org.kde.plasma.digitalclock");
 
-var tasks = panel.addWidget("org.kde.plasma.icontasks");
+var dock = new Panel;
+dock.location = "left";
+dock.height = 64;
+dock.floating = true;
+dock.alignment = "center";
+dock.lengthMode = "fit";
+
+var tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", ["edu", "music", "tv", "media", "star", "link", "iptv", "pdev", "store"].map(function (a) {
-    return "applications:dotbase-" + a + ".desktop";
-}).concat(["applications:org.kde.dolphin.desktop", "applications:firefox-esr.desktop"]));
-
-panel.addWidget("org.kde.plasma.marginsseparator");
-panel.addWidget("org.kde.plasma.systemtray");
-panel.addWidget("org.kde.plasma.digitalclock");
+// Firefox stands in for Surf until db-surf is ready.
+tasks.writeConfig("launchers", ["firefox-esr", "dotbase-music", "dotbase-store", "org.kde.dolphin"].map(function (a) {
+    return "applications:" + a + ".desktop";
+}));

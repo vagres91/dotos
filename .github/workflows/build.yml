@@ -29,9 +29,18 @@ jobs:
           genisoimage -quiet -J -R -V DOTOSTEST -o /tmp/dotostest.iso /tmp/t
           python3 tests/vm.py dotos.iso shots/uefi uefi
           python3 tests/vm.py dotos.iso shots/bios bios
-      - uses: actions/upload-artifact@v4
+      - name: Save the pictures on the test-shots branch
         if: always()
-        with: { name: shots, path: shots, retention-days: 5 }
+        run: |
+          [ -d shots ] || exit 0
+          sudo chown -R "$USER" shots && cd shots
+          for d in uefi bios; do [ -d $d ] || continue
+            ffmpeg -loglevel error -y -pattern_type glob -i "$d/boot-*.png" -vf "scale=480:270:force_original_aspect_ratio=decrease,pad=480:270,tile=6x6" -frames:v 1 $d/boot.jpg || true
+            rm -f $d/boot-*.png
+          done
+          git init -q && git checkout -q -b test-shots && git add -A
+          git -c user.name=dotos-ci -c user.email=ci@localhost commit -qm "Test pictures for $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" test-shots
       - name: Publish
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |

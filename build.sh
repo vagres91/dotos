@@ -12,7 +12,7 @@ lb config \
   --debian-installer none --apt-recommends false \
   --firmware-chroot false --firmware-binary false \
   --binary-images iso-hybrid --bootloaders "grub-pc grub-efi" --memtest none \
-  --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 19 \
+  --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 15 \
   --iso-application Dotos --iso-volume DOTOS --iso-publisher Dotos --image-name dotos \
   --bootappend-live "boot=live components quiet splash username=dotos hostname=dotos user-fullname=Dotos"
 
@@ -24,7 +24,8 @@ grub-mkfont -n "DM Sans" -s 20 -o $theme/dm20.pf2 $fonts/DMSans-Regular.ttf
 grub-mkfont -n "DM Sans" -b -s 32 -o $theme/dm32.pf2 $fonts/DMSans-Bold.ttf
 mkdir -p config/bootloaders
 cp -rL /usr/share/live/build/bootloaders/grub-pc config/bootloaders/
-echo "== default boot menu files"; (cd config/bootloaders/grub-pc && find . -type f && tail -n +1 *.cfg)
+sed -i -e 's/gfxmode=800x600/gfxmode=1920x1080,1280x720,auto/' -e '/^play /d' config/bootloaders/grub-pc/config.cfg
+sed -i "s/'Utilities...'/'More options'/" config/bootloaders/grub-pc/grub.cfg
 rm -rf config/bootloaders/grub-pc/live-theme
 cp -r $theme config/bootloaders/grub-pc/live-theme
 cat > config/bootloaders/grub-pc/theme.cfg <<'T'

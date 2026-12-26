@@ -1,0 +1,9 @@
+# The Super key opens Core, the search box in the middle of the screen.
+[ModifierOnlyShortcuts]
+Meta=org.kde.krunner,/App,,toggleDisplay
+
+[org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__Dotos
+ButtonsOnLeft=M
+ButtonsOnRight=IAX
