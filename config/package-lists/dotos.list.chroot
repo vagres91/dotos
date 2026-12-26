@@ -77,6 +77,7 @@ libreoffice-writer-nogui
 libreoffice-calc-nogui
 snapd
 flatpak
+knewstuff-dialog6
 apparmor
 
 # Hardware
