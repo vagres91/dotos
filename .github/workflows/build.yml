@@ -19,6 +19,12 @@ jobs:
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; df -h /
       - name: Build the ISO
         run: docker run --rm --privileged -v "$PWD:/work" -w /work debian:trixie ./build.sh
+      - name: Keep the ISO, before the tests
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          ls -l dotos.iso
+          gh release delete untested --yes --cleanup-tag || true
+          gh release create untested dotos.iso --prerelease --target "$GITHUB_SHA" --title "Newest build, not tested yet" --notes "Use v0.1-test instead: that one passed the virtual machine test."
       - name: Boot it in a virtual machine
         run: |
           sudo apt-get update -q && sudo apt-get install -yq qemu-system-x86 qemu-system-gui ovmf ffmpeg genisoimage
