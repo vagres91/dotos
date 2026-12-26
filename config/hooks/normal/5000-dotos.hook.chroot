@@ -4,6 +4,9 @@ set -e
 dpkg-divert --local --rename --divert /usr/lib/os-release.debian --add /usr/lib/os-release
 sed -e 's/^PRETTY_NAME=.*/PRETTY_NAME="Dotos 0.1 (Debian 13)"/' -e 's/^NAME=.*/NAME="Dotos"/' /usr/lib/os-release.debian > /usr/lib/os-release
 echo 'LOGO=dotos' >> /usr/lib/os-release
+# /etc/os-release must show the same name
+rm -f /etc/os-release
+cp /usr/lib/os-release /etc/os-release
 
 # Login screen background
 printf '[General]\nbackground=/usr/share/wallpapers/Dotos/contents/images/3840x2160.png\ntype=image\n' > /usr/share/sddm/themes/breeze/theme.conf.user
