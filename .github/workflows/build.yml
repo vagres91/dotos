@@ -54,3 +54,18 @@ jobs:
           gh release delete v0.1-test --yes --cleanup-tag || true
           gh release create v0.1-test dotos.iso dotos.iso.sha256 --prerelease --target "$GITHUB_SHA" \
             --title "Dotos 0.1 test" --notes "First bootable Dotos. Runs from the ISO without installing anything."
+      - name: Send the update to installed computers
+        # Installed Dotos computers look at release "dotos-desktop" of this repo every day (/usr/lib/dotos/dotos-update).
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd config/packages.chroot
+          deb=$(ls dotos-desktop_*_all.deb)
+          ver=$(dpkg-deb -f "$deb" Version)
+          printf '{"version": "%s", "deb": "%s", "sha256": "%s"}\n' "$ver" "$deb" "$(sha256sum "$deb" | cut -d' ' -f1)" > dotos-update.json
+          cat dotos-update.json
+          gh release view dotos-desktop >/dev/null 2>&1 || gh release create dotos-desktop --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "Dotos desktop updates" --notes "Installed Dotos computers update their desktop and built-in apps from here."
+          gh release upload dotos-desktop "$deb" dotos-update.json --clobber
+          for a in $(gh release view dotos-desktop --json assets -q '.assets[].name' | grep '^dotos-desktop_' | grep -vx "$deb"); do
+            gh release delete-asset dotos-desktop "$a" --yes || true
+          done

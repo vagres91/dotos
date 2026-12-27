@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # Updates the Dotos parts of this computer (package dotos-desktop: desktop, built-in apps, looks)
-# from GitHub, where every tested Dotos build publishes it (public repo vagres91/dotbase-store,
+# from GitHub, where every tested Dotos build publishes it (public repo vagres91/dotos,
 # release "dotos-desktop"). Debian packages update through apt as usual.
 #   dotos-update check   prints {"current": ..., "latest": ..., "newer": true|false} as JSON
 #   dotos-update apply   downloads and installs the newer version (needs root)
@@ -13,7 +13,7 @@ import sys
 import tempfile
 import urllib.request
 
-BASE = "https://github.com/vagres91/dotbase-store/releases/download/dotos-desktop/"
+BASE = "https://github.com/vagres91/dotos/releases/download/dotos-desktop/"
 UA = {"User-Agent": "dotos-update"}
 
 
