@@ -79,7 +79,7 @@ Window {
         const L = [];
         if (d && d.apps) d.apps.forEach(a => {
             const lin = a.platforms && a.platforms.linux;
-            if (!lin || a.id === "surf") return;            // Surf is part of Dotos
+            if (!lin) return;
             const look = C.OWN[a.id] || ["#9a9fb0", "layers"];
             L.push({ n: a.name, d: a.description || "", cat: "DotBase", k: look[0], i: look[1], from: ["DotBase"], id: a.id,
                      repo: lin.repo || "", pattern: lin.asset_pattern || "", pkg: lin.package || "", launch: lin.launch || [], version: a.version || "", installed: false, ver: "" });
@@ -89,7 +89,7 @@ Window {
              ["tv", "DotBase TV", "Live TV and shows"], ["media", "DotBase Media", "Films and series"], ["star", "DotBase Star", "The night sky"],
              ["link", "DotBase Link", "Your links in one place"], ["iptv", "DotBase IPTV", "IPTV lists"], ["pdev", "Pdev", "Edit documents, sheets and PDFs"]].forEach(a => {
                 const look = C.OWN[a[0]];
-                L.push({ n: a[1], d: a[2], cat: "DotBase", k: look[0], i: look[1], from: ["DotBase"], id: a[0], repo: "vagres91/Dotbase", pattern: "DotBase_*_amd64.deb",
+                L.push({ n: a[1], d: a[2], cat: "DotBase", k: look[0], i: look[1], from: ["DotBase"], id: a[0], repo: "vagres91/dotbase-store", pattern: "DotBase_*_amd64.deb",
                          pkg: "dot-base", launch: a[0] === "dotbase" ? ["dotbase"] : ["dotbase", "--app", a[0]], version: "", installed: false, ver: "" });
             });
         own = L;
