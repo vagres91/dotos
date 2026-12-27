@@ -93,7 +93,7 @@ rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop /usr/bin/add-calamares-d
 find /etc/skel -name 'install-debian.desktop' -delete || true
 
 # Updates install by themselves once Dotos is on a disk (apt, and Flatpak apps; snaps update on their own)
-systemctl enable dotos-flatpak-update.timer
+systemctl enable dotos-flatpak-update.timer dotos-update.timer
 
 fc-cache -f
 plymouth-set-default-theme dotos

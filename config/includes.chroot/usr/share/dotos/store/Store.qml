@@ -32,6 +32,8 @@ Window {
     property var own: []              // DotBase apps from the registry
     property var found: []            // more apps from a Flathub search
     property int sysUpdates: 0
+    property string dotosNow: ""      // Dotos version on this computer
+    property string dotosNew: ""      // newer Dotos version on GitHub
     property bool checking: false
     property var off: (Sys.conf("Store", "off", "") || "").split(",").filter(s => s)
     property string first: Sys.conf("Store", "first", "Flatpak")
@@ -40,7 +42,7 @@ Window {
     function src(x) { return x.from.filter(s => off.indexOf(s) < 0); }
     function shown() { return C.CAT.filter(x => src(x).length || have[x.n]); }
     function pickSrc(x) { const s = src(x); return s.indexOf(first) >= 0 ? first : (s[0] || x.from[0]); }
-    function byN(n) { return own.find(x => x.n === n) || C.CAT.find(x => x.n === n) || found.find(x => x.n === n) || (n === C.SYS.n ? C.SYS : null); }
+    function byN(n) { return own.find(x => x.n === n) || C.CAT.find(x => x.n === n) || found.find(x => x.n === n) || (n === C.SYS.n ? C.SYS : n === C.DOTOS.n ? C.DOTOS : null); }
     function count(o) { return Object.keys(o).length; }
     function set(obj, k, v) { const o = Object.assign({}, app[obj]); if (v === undefined) delete o[k]; else o[k] = v; app[obj] = o; }
 
@@ -62,11 +64,12 @@ Window {
         let part = "";
         L.forEach(l => {
             l = l.trim();
-            if (["FLATPAK", "SNAP", "DEBIAN", "END"].indexOf(l) >= 0) { part = l; return; }
+            if (["DOTOS", "FLATPAK", "SNAP", "DEBIAN", "END"].indexOf(l) >= 0) { part = l; return; }
             if (!l) return;
             if (part === "FLATPAK") C.CAT.concat(found).forEach(x => { if (x.fp === l && have[x.n]) o[x.n] = "Flatpak"; });
             if (part === "SNAP") C.CAT.forEach(x => { if (x.sn === l && have[x.n]) o[x.n] = "Snap"; });
             if (part === "DEBIAN") sysUpdates = Number(l) || 0;
+            if (part === "DOTOS") { try { const u = JSON.parse(l); dotosNow = u.current || ""; if (u.newer) { dotosNew = u.latest; o[C.DOTOS.n] = "Dotos"; } } catch (e) {} }
         });
         if (sysUpdates > 0) o[C.SYS.n] = "Debian";
         own.forEach(x => { if (x.installed && x.ver && x.version && Sys.newer(x.version, x.ver.replace(/-.*$/, ""))) o[x.n] = "DotBase"; });
@@ -103,7 +106,8 @@ Window {
         const f = how === "install" ? (cur === x && from ? from : pickSrc(x)) : (have[x.n] || old[x.n] || pickSrc(x));
         set("busy", x.n, -1);
         jobs[x.n] = { how: how, f: f };
-        if (x.system) Sys.apt(x.n, "", "system");
+        if (x.dotos) Sys.apt(x.n, "", "dotos");
+        else if (x.system) Sys.apt(x.n, "", "system");
         else if (f === "DotBase") Sys.dotbase(x.n, x.repo, x.pattern);
         else if (f === "Flatpak") Sys.installFlatpak(x.n, x.fp, how, "");
         else if (f === "Snap") Sys.snap(x.n, x.sn, how);
@@ -338,7 +342,7 @@ Window {
                         H3 { text: ug.modelData[1] }
                         Text { anchors.baseline: parent.children[0].baseline; text: ug.modelData[2]; font.family: Pal.font; font.pixelSize: 14; color: Pal.haze }
                     }
-                    Rows { list: ug.grp; caption: x => x.system ? app.sysUpdates + " packages · " + x.d : x.d; update: true }
+                    Rows { list: ug.grp; caption: x => x.dotos ? app.dotosNow + " → " + app.dotosNew + " · " + x.d : x.system ? app.sysUpdates + " packages · " + x.d : x.d; update: true }
                 }
             }
         }

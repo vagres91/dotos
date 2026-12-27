@@ -226,7 +226,10 @@ Window {
                 }
                 return L;
             }],
-            ["Software Update", "refresh", () => [go("refresh", "Updates", "DotBase apps come from GitHub, other apps from Flathub, Snap and Debian", "Open Store",
+            ["Software Update", "refresh", () => [info("monitor", "Dotos " + (Sys.read("/usr/share/dotos/version").trim() || "0.1"), "The desktop and built-in apps update by themselves every day, from GitHub"),
+                go("download", "Update Dotos now", "Gets the newest desktop and built-in apps", "Update",
+                () => Sys.start(["dotos-terminal", "-e", "pkexec /usr/lib/dotos/dotos-update apply; echo; read -p 'Press Enter to close' x"])),
+                go("refresh", "Updates", "DotBase apps come from GitHub, other apps from Flathub, Snap and Debian", "Open Store",
                 () => Sys.start(["gio", "launch", "/usr/local/share/applications/dotbase-store.desktop"])),
                 sw("Update apps by themselves", "", storedB("aup", false), store("aup")),
                 seg("Look for updates", "", [["d", "Every day"], ["w", "Every week"]], stored("chk", "d"), store("chk"))]],

@@ -1,0 +1,109 @@
+#!/usr/bin/python3
+# Updates the Dotos parts of this computer (package dotos-desktop: desktop, built-in apps, looks)
+# from GitHub, where every tested Dotos build publishes it (public repo vagres91/dotbase-store,
+# release "dotos-desktop"). Debian packages update through apt as usual.
+#   dotos-update check   prints {"current": ..., "latest": ..., "newer": true|false} as JSON
+#   dotos-update apply   downloads and installs the newer version (needs root)
+#   dotos-update auto    same as apply, quietly, for the daily timer; does nothing on the live system
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import urllib.request
+
+BASE = "https://github.com/vagres91/dotbase-store/releases/download/dotos-desktop/"
+UA = {"User-Agent": "dotos-update"}
+
+
+def fetch(url, timeout=30):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+        return r.read()
+
+
+def current():
+    try:
+        return subprocess.run(["dpkg-query", "-W", "-f", "${Version}", "dotos-desktop"],
+                              capture_output=True, text=True).stdout.strip()
+    except Exception:
+        return ""
+
+
+def newer(a, b):
+    return subprocess.run(["dpkg", "--compare-versions", a or "0", "gt", b or "0"]).returncode == 0
+
+
+def latest():
+    m = json.loads(fetch(BASE + "dotos-update.json"))
+    if not m.get("deb", "").startswith("dotos-desktop_") or "/" in m["deb"]:
+        raise ValueError("bad update list")
+    return m
+
+
+def check():
+    cur = current()
+    try:
+        m = latest()
+    except Exception:
+        print(json.dumps({"current": cur, "latest": "", "newer": False, "error": "offline"}))
+        return 0
+    print(json.dumps({"current": cur, "latest": m["version"], "newer": newer(m["version"], cur)}))
+    return 0
+
+
+def apply(quiet=False):
+    if os.geteuid() != 0:
+        print("dotos-update apply needs root", file=sys.stderr)
+        return 1
+    m = latest()
+    cur = current()
+    if not newer(m["version"], cur):
+        quiet or print("Dotos is up to date (%s)" % cur)
+        return 0
+    data = fetch(BASE + m["deb"], timeout=300)
+    if hashlib.sha256(data).hexdigest() != m["sha256"]:
+        print("the download is damaged, nothing was changed", file=sys.stderr)
+        return 1
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, m["deb"])
+        with open(path, "wb") as f:
+            f.write(data)
+        os.chmod(d, 0o755)
+        name = subprocess.run(["dpkg-deb", "-f", path, "Package"], capture_output=True, text=True).stdout.strip()
+        if name != "dotos-desktop":
+            print("not a Dotos package, nothing was changed", file=sys.stderr)
+            return 1
+        env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
+        r = subprocess.run(["apt-get", "install", "-y", "-q", path], env=env)
+    if r.returncode == 0:
+        quiet or print("Dotos is updated to %s. Log out and in again to see everything new." % m["version"])
+        try:
+            os.makedirs("/var/lib/dotos", exist_ok=True)
+            with open("/var/lib/dotos/updated", "w") as f:
+                f.write(m["version"] + "\n")
+        except OSError:
+            pass
+    return r.returncode
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
+    if cmd == "check":
+        return check()
+    if cmd == "apply":
+        return apply()
+    if cmd == "auto":
+        if os.path.exists("/run/live/medium"):
+            return 0
+        try:
+            return apply(quiet=True)
+        except Exception as e:
+            print("no Dotos update now: %s" % e)
+            return 0
+    print(__doc__ or "dotos-update check|apply|auto")
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,11 @@
+[Unit]
+Description=Update the Dotos desktop and built-in apps
+ConditionKernelCommandLine=!boot=live
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/dotos/dotos-update auto
+Nice=10
+IOSchedulingClass=idle

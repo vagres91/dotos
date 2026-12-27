@@ -5,7 +5,7 @@
 var SRC = { DotBase: "Your own apps", Snap: "Apps from the Snap Store", Flatpak: "Apps from Flathub", Debian: "Fonts and system updates", "KDE Store": "Themes and widgets for the desktop" };
 var SRC_ICON = { DotBase: "layers", Snap: "bag", Flatpak: "inbox", Debian: "disc", "KDE Store": "sparkles" };
 var CATS = [["Accessibility", "person"], ["Development", "code"], ["Education", "landmark"], ["Games", "gamepad"], ["Graphics", "palette"], ["Internet", "globe"], ["Multimedia", "film"], ["Office", "fileText"], ["Science & Math", "flask"], ["System", "settings"], ["Utilities", "wrench"], ["Application Addons", "puzzle"], ["Fonts", "letter"], ["Plasma Addons", "sparkles"]];
-var UPD = [["DotBase", "DotBase apps", "From GitHub"], ["Flatpak", "Flatpak apps", "From Flathub"], ["Snap", "Snap apps", "From the Snap Store"], ["Debian", "Dotos itself", "From Debian"]];
+var UPD = [["Dotos", "Dotos", "Desktop and built-in apps, from GitHub"], ["DotBase", "DotBase apps", "From GitHub"], ["Flatpak", "Flatpak apps", "From Flathub"], ["Snap", "Snap apps", "From the Snap Store"], ["Debian", "System", "From Debian"]];
 var POPULAR = ["VLC", "Steam", "GIMP", "Video Downloader", "Wine", "SuperTuxKart"];
 var CHOICE = ["KolourPaint", "Kate", "Krita", "KPatience"];
 
@@ -65,6 +65,7 @@ var CAT = [
     A("Panel Colorizer", "Color and shape your panels", "Plasma Addons", "Widgets", "#1fbf8f", "palette", "", "", { kde: "Panel Colorizer" })
 ];
 
+var DOTOS = { n: "Dotos desktop", d: "Desktop, top bar, dock, Core and the built-in apps", k: "#4f7cff", i: "monitor", cat: "System", from: ["Dotos"], dotos: true };
 var SYS = { n: "Dotos system", d: "Security fixes and system files", k: "#6b7285", i: "monitor", cat: "System", from: ["Debian"], system: true };
 
 // the DotBase apps by registry id, with their colour and icon (like the dock)

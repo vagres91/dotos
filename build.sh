@@ -34,6 +34,11 @@ export theme
 set timeout=10
 T
 
+# The Dotos parts under /usr also go in as the package dotos-desktop, so installed computers
+# can update them later (/usr/lib/dotos/dotos-update gets newer builds from GitHub).
+rm -f config/packages.chroot/dotos-desktop_*.deb
+packaging/dotos-desktop.sh "${DOTOS_VERSION:-0.1.$(date -u +%Y%m%d.%H%M)}" config/packages.chroot
+
 # Fail early, with a clear message, if a package name is wrong.
 cat > /etc/apt/sources.list.d/full.list <<'T'
 deb http://deb.debian.org/debian trixie contrib non-free non-free-firmware

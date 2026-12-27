@@ -153,7 +153,9 @@ class StoreSys(dotapp.Sys):
     @pyqtSlot(str, str, str)
     def apt(self, tag, packages, how):
         p = " ".join(shlex.quote(x) for x in packages.split())
-        if how == "system":
+        if how == "dotos":
+            self.job(tag, "pkexec /usr/lib/dotos/dotos-update apply")
+        elif how == "system":
             self.job(tag, "pkexec sh -c 'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y full-upgrade'")
         elif how == "remove":
             self.job(tag, "pkexec env DEBIAN_FRONTEND=noninteractive apt-get remove -y %s" % p)
@@ -198,7 +200,8 @@ class StoreSys(dotapp.Sys):
     @pyqtSlot(str)
     def updates(self, tag):
         """finds updates in the background; finished(tag, ...) carries them as JSON"""
-        script = ("echo FLATPAK; flatpak remote-ls --updates --app --columns=application 2>/dev/null; "
+        script = ("echo DOTOS; /usr/lib/dotos/dotos-update check 2>/dev/null; "
+                  "echo FLATPAK; flatpak remote-ls --updates --app --columns=application 2>/dev/null; "
                   "echo SNAP; snap refresh --list 2>/dev/null | tail -n +2 | cut -d' ' -f1; "
                   "echo DEBIAN; apt list --upgradable 2>/dev/null | grep -c upgradable; echo END")
         self.job(tag, script)
