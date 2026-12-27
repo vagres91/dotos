@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=DotBase Store
-Comment=Install and update apps
-Exec=dotbase --app store
+Comment=DotBase apps, Flathub and the Snap Store
+Exec=dotos-store
 Icon=dotbase-store
 Terminal=false
 Categories=System;PackageManager;

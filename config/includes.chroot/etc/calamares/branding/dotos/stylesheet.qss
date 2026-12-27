@@ -1,0 +1,82 @@
+/* Install Dotos: the installer in the Dotos look (night #0a0b0f, panels #111319 / #171a22,
+   ink #ecedf2, haze #9a9fb0, round corners, DM Sans), like the apps and the web preview. */
+
+* {
+    font-family: "DM Sans";
+    font-size: 14px;
+    color: #ecedf2;
+    selection-background-color: #ecedf2;
+    selection-color: #0a0b0f;
+}
+QWidget { background-color: #0a0b0f; }
+QDialog, QMainWindow { background-color: #0a0b0f; }
+
+/* the left list of steps */
+#sidebarApp, #sidebarMenuApp { background-color: #07080b; }
+#sidebarApp QLabel, #sidebarMenuApp QLabel { background-color: transparent; color: #9a9fb0; }
+
+QLabel { background-color: transparent; color: #ecedf2; }
+QLabel:disabled { color: #868b9d; }
+QGroupBox { border: 1px solid rgba(236,237,242,0.10); border-radius: 14px; margin-top: 18px; padding: 12px; background-color: #111319; }
+QGroupBox::title { subcontrol-origin: margin; left: 14px; padding: 0 6px; color: #9a9fb0; }
+QFrame { border: none; }
+
+/* buttons: Back / Next / Install / Cancel */
+QPushButton {
+    background-color: #171a22;
+    border: 1px solid rgba(236,237,242,0.16);
+    border-radius: 12px;
+    padding: 9px 20px;
+    min-height: 20px;
+}
+QPushButton:hover { background-color: #1d212b; border-color: rgba(236,237,242,0.26); }
+QPushButton:pressed { background-color: #111319; }
+QPushButton:default, #view-button-next { background-color: #ecedf2; color: #0a0b0f; border-color: #ecedf2; font-weight: 600; }
+QPushButton:default:hover, #view-button-next:hover { background-color: #ffffff; }
+QPushButton:disabled { color: #5a5f70; background-color: #111319; border-color: rgba(236,237,242,0.06); }
+QToolButton { background-color: transparent; border: none; border-radius: 9px; padding: 6px; }
+QToolButton:hover { background-color: rgba(236,237,242,0.10); }
+
+/* text boxes and pickers */
+QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QComboBox {
+    background-color: #07080b;
+    border: 1px solid rgba(236,237,242,0.10);
+    border-radius: 12px;
+    padding: 8px 12px;
+}
+QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QComboBox:focus { border-color: rgba(236,237,242,0.45); }
+QComboBox::drop-down { border: none; width: 26px; }
+QComboBox QAbstractItemView { background-color: #171a22; border: 1px solid rgba(236,237,242,0.16); border-radius: 10px; padding: 4px; outline: none; }
+
+/* lists: languages, keyboards, disks */
+QListView, QTreeView, QTableView, QListWidget, QTreeWidget {
+    background-color: #111319;
+    alternate-background-color: #111319;
+    border: 1px solid rgba(236,237,242,0.10);
+    border-radius: 14px;
+    padding: 6px;
+    outline: none;
+}
+QListView::item, QTreeView::item, QListWidget::item { padding: 6px 8px; border-radius: 9px; }
+QListView::item:hover, QTreeView::item:hover, QListWidget::item:hover { background-color: rgba(236,237,242,0.06); }
+QListView::item:selected, QTreeView::item:selected, QListWidget::item:selected { background-color: #1d212b; color: #ecedf2; }
+QHeaderView::section { background-color: #111319; color: #9a9fb0; border: none; padding: 6px 8px; }
+
+/* choices */
+QRadioButton, QCheckBox { background-color: transparent; spacing: 10px; }
+QRadioButton::indicator { width: 16px; height: 16px; border-radius: 9px; border: 2px solid rgba(236,237,242,0.35); background: #07080b; }
+QRadioButton::indicator:checked { background: #ecedf2; border-color: #ecedf2; }
+QCheckBox::indicator { width: 16px; height: 16px; border-radius: 5px; border: 2px solid rgba(236,237,242,0.35); background: #07080b; }
+QCheckBox::indicator:checked { background: #ecedf2; border-color: #ecedf2; }
+
+/* the line that fills while Dotos copies */
+QProgressBar { background-color: #171a22; border: none; border-radius: 4px; height: 8px; text-align: center; color: transparent; }
+QProgressBar::chunk { background-color: #ecedf2; border-radius: 4px; }
+
+QScrollBar:vertical { background: transparent; width: 8px; margin: 2px; }
+QScrollBar::handle:vertical { background: rgba(236,237,242,0.16); border-radius: 3px; min-height: 30px; }
+QScrollBar::add-line, QScrollBar::sub-line { height: 0; width: 0; }
+QScrollBar:horizontal { background: transparent; height: 8px; margin: 2px; }
+QScrollBar::handle:horizontal { background: rgba(236,237,242,0.16); border-radius: 3px; min-width: 30px; }
+QToolTip { background-color: #171a22; color: #ecedf2; border: 1px solid rgba(236,237,242,0.16); border-radius: 8px; padding: 6px; }
+QSplitter::handle { background: transparent; }

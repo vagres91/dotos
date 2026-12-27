@@ -1,0 +1,62 @@
+#!/usr/bin/python3
+# KDE's System Settings and kcmshell6 open the Dotos Settings app instead.
+# Plasma calls "systemsettings kcm_x" or "kcmshell6 kcm_x" from its menus, the tray and
+# right-click "Configure ..." entries; each KDE module name maps to a Settings page.
+import os
+import sys
+
+PAGES = [
+    ("Wi-Fi & Internet", "networkmanagement network wifi proxy firewall"),
+    ("Bluetooth", "bluetooth"),
+    ("Sound", "pulseaudio audio sound"),
+    ("Display & Monitor", "kscreen display monitor nightlight"),
+    ("Mouse & Touchpad", "mouse touchpad"),
+    ("Keyboard", "keyboard keys shortcuts khotkeys"),
+    ("Game Controller", "gamecontroller joystick"),
+    ("Printers", "printer"),
+    ("Disks & Cameras", "solid device_automounter camera"),
+    ("Power Management", "powerdevil energy power battery"),
+    ("Wallpaper", "wallpaper"),
+    ("Colors & Themes", "colors lookandfeel style icons cursortheme desktoptheme splash plymouth sddm gtk theme"),
+    ("Text & Fonts", "fonts font"),
+    ("Animations", "animation"),
+    ("Default Applications", "componentchooser filetypes"),
+    ("Notifications", "notifications"),
+    ("Window Management", "kwin decoration virtualdesktops desktop screenedges tabbox"),
+    ("Activities", "activities"),
+    ("General Behavior", "workspace"),
+    ("Search", "plasmasearch krunner baloo"),
+    ("Screen Locking", "screenlocker"),
+    ("Application Permissions", "flatpak app-permissions"),
+    ("Password Wallet", "kwallet"),
+    ("Recent Files", "recentfiles"),
+    ("Region & Language", "regionandlang formats translations"),
+    ("Spell Check", "spellcheck"),
+    ("Date & Time", "clock time"),
+    ("Day-Night Cycle", "nighttime"),
+    ("About this System", "about-distro about info kinfocenter"),
+    ("Users", "users"),
+    ("Autostart", "autostart"),
+    ("Session", "smserver session"),
+    ("Accessibility", "access"),
+    ("Software Update", "update"),
+]
+
+
+def page_for(args):
+    for a in args:
+        if a.startswith("-"):
+            continue
+        name = os.path.basename(a).lower()
+        for pre in ("kcm_", "kcm-", "plasma-"):
+            if name.startswith(pre):
+                name = name[len(pre):]
+        name = name.replace(".desktop", "")
+        for page, words in PAGES:
+            if any(w in name for w in words.split()):
+                return page
+    return ""
+
+
+page = page_for(sys.argv[1:])
+os.execvp("dotos-settings", ["dotos-settings"] + ([page] if page else []))

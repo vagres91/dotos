@@ -37,7 +37,7 @@ say "SHOT surf"; sleep 4
 pkill -f dotos-surf; sleep 2
 # The built-in Dotos apps
 mkdir -p ~/Pictures; cp /usr/share/wallpapers/Dotos/contents/images/*.png ~/Pictures/orbit.png 2>/dev/null
-for a in "files" "terminal" "settings" "code /usr/lib/dotos/dotapp.py" "photos $HOME/Pictures/orbit.png" "shot"; do
+for a in "files" "terminal" "settings" "code /usr/lib/dotos/dotapp.py" "photos $HOME/Pictures/orbit.png" "shot" "store"; do
   n=${a%% *}
   dotos-$a >/tmp/$n.log 2>&1 &
   pid=$!   # by its own id: this script itself runs in a Dotos terminal

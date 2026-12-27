@@ -69,6 +69,7 @@ PlasmoidItem {
             + " size=" + root.width + "x" + root.height + " dock=" + root.dockHeight)
     }
     property real dockHeight: 0
+    property Item dockItem: null   // the DockView, which lives inside fullRepresentation
     Connections {
         target: Plasmoid.configuration
         function onLaunchersChanged() {
@@ -107,7 +108,8 @@ PlasmoidItem {
     function toggleLauncher() {
         if (win.visible) { win.visible = false; return; }
         const g = root.screenGeometry;
-        const p = dock.mapToGlobal(dock.width, 0);
+        const d = root.dockItem;
+        const p = d ? d.mapToGlobal(d.width, 0) : Qt.point(g.x + 74, g.y);
         win.x = Math.round(p.x + 10);
         win.y = Math.round(g.y + 44 + Math.max(0, (g.height - 54 - launcher.height) / 2));
         win.visible = true;
@@ -125,6 +127,7 @@ PlasmoidItem {
         DockView {
             id: dock
             onHeightChanged: root.dockHeight = height
+            Component.onCompleted: root.dockItem = dock
             x: 10
             anchors.verticalCenter: parent.verticalCenter
             tasks: root.ready ? taskModel : null
