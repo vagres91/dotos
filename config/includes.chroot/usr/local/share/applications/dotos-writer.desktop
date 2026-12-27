@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Writer
+GenericName=Word processor
+Comment=Write letters, reports and notes. Opens Word files.
+Exec=dotos-writer %F
+Icon=dotos-writer
+Terminal=false
+Categories=Office;WordProcessor;
+MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.oasis.opendocument.text;application/rtf;
+StartupWMClass=dotos-writer
+Keywords=word;docx;document;writer;letter;office;

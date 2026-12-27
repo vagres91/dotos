@@ -56,7 +56,7 @@ if mode == "uefi":
     if "BEGIN" not in log():   # no terminal window: run it from a text console instead
         key("ctrl", "alt", "f3"); time.sleep(4); typ("dotos\n"); time.sleep(4); typ("\n"); time.sleep(3)
         typ("sudo mount -L DOTOSTEST /mnt; bash /mnt/fromtty.sh\n"); time.sleep(15)
-    seen, end = set(), time.time() + 420
+    seen, end = set(), time.time() + 540
     while time.time() < end and "END" not in log().splitlines():
         for n in re.findall(r"^SHOT (\w+)", log(), re.M):
             if n not in seen: seen.add(n); shot(f"app-{n}")
@@ -64,7 +64,7 @@ if mode == "uefi":
     shot("final")
     text = log(); print(text)
     if "BEGIN Dotos" not in text: print("NOTE: the system name is not Dotos")
-    ok = "BEGIN " in text and "END" in text.splitlines() and "NOT RUNNING" not in text and len(seen) >= 17
+    ok = "BEGIN " in text and "END" in text.splitlines() and "NOT RUNNING" not in text and len(seen) >= 20
 q("quit")
 vm.wait(20)
 sys.exit(0 if ok else 1)

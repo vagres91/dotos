@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+# Slides, part of the Dotos office apps (QML in /usr/share/dotos/office, file work in /usr/lib/dotos/office.py)
+import sys
+sys.path.insert(0, "/usr/lib/dotos")
+import dotapp
+import office
+sys.exit(dotapp.run("Slides", "dotos-slides", "/usr/share/dotos/office/Slides.qml", office.OfficeSys).exec())

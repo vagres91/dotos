@@ -15,6 +15,10 @@ var LIST = [
     { id: "files", name: "Files", c: "#ecedf2", on: "#0a0b0f", icon: "folder", desktop: "dotos-files", sys: true },
     { id: "term", name: "Terminal", c: "#ecedf2", on: "#0a0b0f", icon: "terminal", desktop: "dotos-terminal", sys: true },
     { id: "code", name: "Code", c: "#5d67ee", on: "#ffffff", icon: "code", desktop: "dotos-code", sys: true },
+    { id: "writer", name: "Writer", c: "#2f93d6", on: "#ffffff", icon: "fileText", desktop: "dotos-writer", sys: true },
+    { id: "sheets", name: "Sheets", c: "#1fbf8f", on: "#04211a", icon: "sheet", desktop: "dotos-sheets", sys: true },
+    { id: "slides", name: "Slides", c: "#f28c28", on: "#ffffff", icon: "monitor", desktop: "dotos-slides", sys: true },
+    { id: "pdf", name: "PDF", c: "#e5482f", on: "#ffffff", icon: "bookOpen", desktop: "dotos-pdf", sys: true },
     { id: "calendar", name: "Calendar", c: "#ecedf2", on: "#0a0b0f", icon: "calendar", desktop: "dotos-calendar", sys: true },
     { id: "settings", name: "Settings", c: "#ecedf2", on: "#0a0b0f", icon: "settings", desktop: "dotos-settings", sys: true },
     // only on the live system (USB / ISO): the installer

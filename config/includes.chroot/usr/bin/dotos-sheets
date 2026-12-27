@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+# Sheets, part of the Dotos office apps (QML in /usr/share/dotos/office, file work in /usr/lib/dotos/office.py)
+import sys
+sys.path.insert(0, "/usr/lib/dotos")
+import dotapp
+import office
+sys.exit(dotapp.run("Sheets", "dotos-sheets", "/usr/share/dotos/office/Sheets.qml", office.OfficeSys).exec())

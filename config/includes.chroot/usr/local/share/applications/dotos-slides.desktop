@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Slides
+GenericName=Presentation
+Comment=Make slides and show them full screen.
+Exec=dotos-slides %F
+Icon=dotos-slides
+Terminal=false
+Categories=Office;Presentation;
+MimeType=application/x-dotos-slides;
+StartupWMClass=dotos-slides
+Keywords=slides;presentation;powerpoint;office;

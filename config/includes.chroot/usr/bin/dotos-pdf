@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+# PDF, part of the Dotos office apps (QML in /usr/share/dotos/office, file work in /usr/lib/dotos/office.py)
+import sys
+sys.path.insert(0, "/usr/lib/dotos")
+import dotapp
+import office
+sys.exit(dotapp.run("PDF", "dotos-pdf", "/usr/share/dotos/office/Pdf.qml", office.OfficeSys).exec())

@@ -22,7 +22,7 @@ say "SHORTCUTS: $(grep -h -A2 -E 'dotos-(terminal|shot)' ~/.config/kglobalshortc
 say "KSERVICE: $(ls ~/.cache/ksycoca6* 2>/dev/null | head -2 | tr '\n' ' ') $(strings ~/.cache/ksycoca6_* 2>/dev/null | grep -c 'dotos-files.desktop')"
 mkdir -p ~/Documents/DotBase/{Music,TV/Movies}
 cp /mnt/*.mp3 ~/Documents/DotBase/Music/; cp /mnt/*.mp4 ~/Documents/DotBase/TV/Movies/
-for a in edu music tv media star link iptv pdev store; do
+for a in edu music tv media star link iptv pdev; do
   gio launch /usr/local/share/applications/dotbase-$a.desktop >/tmp/$a.log 2>&1 &
   sleep 12
   if pgrep -x dotbase >/dev/null; then say "APP $a running"; else say "APP $a NOT RUNNING: $(tail -3 /tmp/$a.log | tr '\n' ';')"; fi
@@ -37,7 +37,7 @@ say "SHOT surf"; sleep 4
 pkill -f dotos-surf; sleep 2
 # The built-in Dotos apps
 mkdir -p ~/Pictures; cp /usr/share/wallpapers/Dotos/contents/images/*.png ~/Pictures/orbit.png 2>/dev/null
-for a in "files" "terminal" "settings" "code /usr/lib/dotos/dotapp.py" "photos $HOME/Pictures/orbit.png" "shot" "store"; do
+for a in "files" "terminal" "settings" "code /usr/lib/dotos/dotapp.py" "photos $HOME/Pictures/orbit.png" "shot" "store" "writer" "sheets" "slides" "pdf"; do
   n=${a%% *}
   dotos-$a >/tmp/$n.log 2>&1 &
   pid=$!   # by its own id: this script itself runs in a Dotos terminal

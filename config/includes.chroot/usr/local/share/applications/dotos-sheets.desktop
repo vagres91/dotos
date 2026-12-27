@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Sheets
+GenericName=Spreadsheet
+Comment=Tables, sums and formulas. Opens Excel files.
+Exec=dotos-sheets %F
+Icon=dotos-sheets
+Terminal=false
+Categories=Office;Spreadsheet;
+MimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;text/csv;application/vnd.ms-excel;
+StartupWMClass=dotos-sheets
+Keywords=excel;xlsx;csv;table;spreadsheet;office;

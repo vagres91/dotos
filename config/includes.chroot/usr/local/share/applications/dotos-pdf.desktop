@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=PDF
+GenericName=PDF reader
+Comment=Read PDF files.
+Exec=dotos-pdf %F
+Icon=dotos-pdf
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
+StartupWMClass=dotos-pdf
+Keywords=pdf;reader;document;viewer;okular;

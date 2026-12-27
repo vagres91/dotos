@@ -12,6 +12,7 @@ cp /usr/lib/os-release /etc/os-release
 gtk-update-icon-cache -f -q /usr/share/icons/Dotos 2>/dev/null || true
 
 # Surf is the web browser
+update-mime-database /usr/share/mime 2>/dev/null || true
 update-desktop-database -q /usr/local/share/applications 2>/dev/null || true
 xdg-mime default dotos-surf.desktop x-scheme-handler/http x-scheme-handler/https text/html 2>/dev/null || true
 mkdir -p /etc/xdg
@@ -24,6 +25,10 @@ printf '[Default Applications]\nx-scheme-handler/http=dotos-surf.desktop\nx-sche
   for m in text/plain text/markdown text/x-python text/x-python3 application/json application/javascript text/css text/x-shellscript application/x-shellscript text/x-csrc text/x-c++src application/toml application/x-yaml text/x-qml application/xml; do echo "$m=dotos-code.desktop"; done
   for m in application/zip application/x-tar application/x-compressed-tar application/x-xz-compressed-tar application/x-bzip-compressed-tar application/x-7z-compressed application/vnd.rar application/gzip; do echo "$m=dotos-archive.desktop"; done
   echo 'x-scheme-handler/terminal=dotos-terminal.desktop'
+  # the office apps: Word to Writer, Excel and CSV to Sheets, PDF to the PDF reader
+  for m in application/vnd.openxmlformats-officedocument.wordprocessingml.document application/vnd.oasis.opendocument.text application/rtf; do echo "$m=dotos-writer.desktop"; done
+  for m in application/vnd.openxmlformats-officedocument.spreadsheetml.sheet text/csv application/vnd.ms-excel; do echo "$m=dotos-sheets.desktop"; done
+  echo 'application/pdf=dotos-pdf.desktop'
 } >> /etc/xdg/mimeapps.list
 
 # KDE's own apps that are still needed underneath stay installed but out of sight: the Dotos apps replace them
