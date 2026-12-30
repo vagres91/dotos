@@ -33,7 +33,7 @@ lb config \
   --debian-installer none --apt-recommends false \
   --firmware-chroot false --firmware-binary false \
   --binary-images iso-hybrid --bootloaders "grub-pc grub-efi" --memtest none \
-  --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 15 \
+  --chroot-squashfs-compression-type xz \
   --iso-application Dotos --iso-volume DOTOS --iso-publisher Dotos --image-name dotos \
   --bootappend-live "boot=live components quiet splash noautologin username=dotos hostname=dotos user-fullname=Dotos user-default-groups=audio,cdrom,dip,floppy,video,plugdev,netdev,bluetooth,sudo"
 

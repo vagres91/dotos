@@ -1,0 +1,14 @@
+# Dotos speaks English and Turkish: other languages' texts and the package docs are left out
+# (hundreds of MB, and the ISO must stay under GitHub's 2 GiB limit). Licences stay.
+path-exclude=/usr/share/locale/*
+path-include=/usr/share/locale/locale.alias
+path-include=/usr/share/locale/en*
+path-include=/usr/share/locale/tr/*
+path-exclude=/usr/share/doc/*
+path-include=/usr/share/doc/*/copyright
+path-exclude=/usr/share/help/*
+path-include=/usr/share/help/C/*
+path-include=/usr/share/help/en*
+path-include=/usr/share/help/tr/*
+path-exclude=/usr/share/man/??/*
+path-exclude=/usr/share/man/??_*/*
