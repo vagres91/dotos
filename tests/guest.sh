@@ -29,12 +29,18 @@ for a in edu music tv media star link iptv pdev; do
   say "SHOT $a"; sleep 4
   pkill -x dotbase; sleep 2
 done
-# Surf, the test browser
-dotos-surf >/tmp/surf.log 2>&1 &
-sleep 12
-if pgrep -f dotos-surf >/dev/null; then say "APP surf running"; else say "APP surf NOT RUNNING: $(tail -5 /tmp/surf.log | tr '\n' ';')"; fi
-say "SHOT surf"; sleep 4
-pkill -f dotos-surf; sleep 2
+# Our own apps from their GitHub releases: Surf (db-surf) and Raven
+for a in "surf db-surf" "raven raven"; do
+  n=${a%% *}; bin=${a#* }
+  $bin >/tmp/$n.log 2>&1 &
+  sleep 15
+  if pgrep -x $bin >/dev/null; then say "APP $n running"; else say "APP $n NOT RUNNING: $(tail -5 /tmp/$n.log | tr '\n' ';')"; fi
+  say "SHOT $n"; sleep 4
+  pkill -x $bin; sleep 2
+done
+say "VERSIONS: $(dpkg-query -W -f '${Package} ${Version}, ' dotos dotos-desktop dot-base db-surf raven dotnet-sdk-10.0 2>&1)"
+say "NAME: $(lsb_release -ds 2>&1) | $(hostname) | $(head -1 /etc/issue)"
+say "FASTFETCH: $(fastfetch --pipe 2>&1 | head -6 | tr '\n' '|')"
 # The built-in Dotos apps
 mkdir -p ~/Pictures; cp /usr/share/wallpapers/Dotos/contents/images/*.png ~/Pictures/orbit.png 2>/dev/null
 for a in "files" "terminal" "settings" "code /usr/lib/dotos/dotapp.py" "photos $HOME/Pictures/orbit.png" "shot" "store" "writer" "sheets" "slides" "pdf"; do

@@ -52,7 +52,7 @@ Window {
         C.CAT.concat(found).forEach(x => {
             if (x.fp && r.flatpak.indexOf(x.fp) >= 0) h[x.n] = "Flatpak";
             else if (x.sn && r.snap.indexOf(x.sn) >= 0) h[x.n] = "Snap";
-            else if (x.deb && r.deb[x.deb.split(" ")[0]]) h[x.n] = "Debian";
+            else if (x.deb && r.deb[x.deb.split(" ")[0]]) h[x.n] = "System";
         });
         own.forEach(x => { x.installed = !!(x.pkg && r.deb[x.pkg]) || (x.launch.length && Sys.exists("/usr/bin/" + x.launch[0])); x.ver = x.pkg ? (r.deb[x.pkg] || "") : ""; });
         have = h;
@@ -71,7 +71,7 @@ Window {
             if (part === "DEBIAN") sysUpdates = Number(l) || 0;
             if (part === "DOTOS") { try { const u = JSON.parse(l); dotosNow = u.current || ""; if (u.newer) { dotosNew = u.latest; o[C.DOTOS.n] = "Dotos"; } } catch (e) {} }
         });
-        if (sysUpdates > 0) o[C.SYS.n] = "Debian";
+        if (sysUpdates > 0) o[C.SYS.n] = "System";
         own.forEach(x => { if (x.installed && x.ver && x.version && Sys.newer(x.version, x.ver.replace(/-.*$/, ""))) o[x.n] = "DotBase"; });
         old = o;
         checking = false;
@@ -111,8 +111,8 @@ Window {
         else if (f === "DotBase") Sys.dotbase(x.n, x.repo, x.pattern);
         else if (f === "Flatpak") Sys.installFlatpak(x.n, x.fp, how, "");
         else if (f === "Snap") Sys.snap(x.n, x.sn, how);
-        else if (f === "Debian") Sys.apt(x.n, x.deb, how);
-        else if (f === "KDE Store") { set("busy", x.n, undefined); Sys.web("https://store.kde.org/search?search=" + encodeURIComponent(x.kde)); }
+        else if (f === "System") Sys.apt(x.n, x.deb, how);
+        else if (f === "Add-ons") { set("busy", x.n, undefined); Sys.web("https://store.kde.org/search?search=" + encodeURIComponent(x.kde)); }
     }
     property var jobs: ({})
     function launch(x) { if (x.launch && x.launch.length) Sys.start(x.launch); }

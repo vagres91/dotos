@@ -8,3 +8,9 @@
 /shots/
 *.pf2
 boot-menu/*.deb
+# made by tools/fetch-apps.sh and build.sh at build time
+/config/packages.chroot/*.deb
+/config/apps.txt
+/config/includes.chroot/root/
+/config/includes.chroot/usr/share/dotos/github-apps.json
+/config/includes.chroot/usr/share/keyrings/

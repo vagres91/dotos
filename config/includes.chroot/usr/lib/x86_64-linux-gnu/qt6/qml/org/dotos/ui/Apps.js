@@ -2,7 +2,7 @@
 // The apps Dotos knows by face: colour, icon, and how to start them.
 // desktop: the .desktop file id, used to match windows and to start the app.
 var LIST = [
-    { id: "surf", name: "Surf", c: "#1fbf8f", on: "#04211a", icon: "waves", desktop: "dotos-surf" },
+    { id: "surf", name: "Surf", c: "#1fbf8f", on: "#04211a", icon: "waves", desktop: "db-surf" },
     { id: "edu", name: "Edu", c: "#2f93d6", on: "#ffffff", icon: "edu", desktop: "dotbase-edu" },
     { id: "music", name: "Music", c: "#ff5b37", on: "#ffffff", icon: "music", desktop: "dotbase-music" },
     { id: "tv", name: "TV", c: "#8b4af0", on: "#ffffff", icon: "tv", desktop: "dotbase-tv" },
@@ -11,6 +11,7 @@ var LIST = [
     { id: "link", name: "Link", c: "#6a2ae0", on: "#ffffff", icon: "link", desktop: "dotbase-link" },
     { id: "iptv", name: "IPTV", c: "#e5242f", on: "#ffffff", icon: "antenna", desktop: "dotbase-iptv" },
     { id: "pdev", name: "Pdev", c: "#f2b01e", on: "#1d1400", icon: "fileText", desktop: "dotbase-pdev" },
+    { id: "raven", name: "Raven", c: "#e86666", on: "#ffffff", icon: "bell", desktop: "dotos-raven" },
     { id: "store", name: "Store", c: "#e2449a", on: "#ffffff", icon: "bag", desktop: "dotbase-store" },
     { id: "files", name: "Files", c: "#ecedf2", on: "#0a0b0f", icon: "folder", desktop: "dotos-files", sys: true },
     { id: "term", name: "Terminal", c: "#ecedf2", on: "#0a0b0f", icon: "terminal", desktop: "dotos-terminal", sys: true },

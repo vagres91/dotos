@@ -4,7 +4,28 @@ set -euo pipefail
 cd "$(dirname "$0")"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y --no-install-recommends live-build grub-common ca-certificates xorriso mtools dosfstools squashfs-tools debootstrap cpio
+apt-get install -y --no-install-recommends live-build grub-common ca-certificates xorriso mtools dosfstools squashfs-tools debootstrap cpio curl jq gnupg
+
+rel=$(cat VERSION)
+ver=${DOTOS_VERSION:-$rel.$(date -u +%Y%m%d.%H%M)}
+
+# Our apps, always the newest release on GitHub: DotBase, Surf (db-surf) and Raven
+tools/fetch-apps.sh
+
+# The key of our apt repository, when the DOTOS_APT_KEY secret is set (see README)
+rm -f config/includes.chroot/usr/share/keyrings/dotos-archive-keyring.gpg
+if [ -n "${DOTOS_APT_KEY:-}" ]; then
+  export GNUPGHOME=$(mktemp -d)
+  printf '%s\n' "$DOTOS_APT_KEY" | gpg --batch --quiet --import
+  mkdir -p config/includes.chroot/usr/share/keyrings
+  gpg --batch --export > config/includes.chroot/usr/share/keyrings/dotos-archive-keyring.gpg
+  unset GNUPGHOME
+fi
+
+# The installer shows the same version as the system
+sed -i -E -e "s/^(    version: ).*/\1$rel/" -e "s/^(    shortVersion: ).*/\1$rel/" \
+  -e "s/^(    versionedName: ).*/\1Dotos $rel/" -e "s/^(    shortVersionedName: ).*/\1Dotos $rel/" \
+  config/includes.chroot/etc/calamares/branding/dotos/branding.desc
 
 lb config \
   --distribution trixie --architectures amd64 \
@@ -37,7 +58,9 @@ T
 # The Dotos parts under /usr also go in as the package dotos-desktop, so installed computers
 # can update them later (/usr/lib/dotos/dotos-update gets newer builds from GitHub).
 rm -f config/packages.chroot/dotos-desktop_*.deb
-packaging/dotos-desktop.sh "${DOTOS_VERSION:-0.1.$(date -u +%Y%m%d.%H%M)}" config/packages.chroot
+packaging/dotos-desktop.sh "$ver" config/packages.chroot
+# and the package "dotos" that pulls in all of it
+packaging/dotos-meta.sh "$ver" config/packages.chroot
 
 # Fail early, with a clear message, if a package name is wrong.
 cat > /etc/apt/sources.list.d/full.list <<'T'

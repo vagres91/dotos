@@ -91,20 +91,18 @@ firmware-nvidia-graphics
 intel-microcode
 amd64-microcode
 
-# Dotos desktop parts (top bar, Core, dock, login) and the Surf test browser
+# Dotos desktop parts (top bar, Core, dock, login)
 milou
 plasma-integration
 qml6-module-qtquick
 qml6-module-qtquick-window
 qml6-module-qtquick-shapes
 qml6-module-qtqml-workerscript
-qml6-module-qtwebengine
 python3-pyqt6
 python3-pyqt6.qtquick
 python3-docx
 python3-openpyxl
 poppler-utils
-python3-pyqt6.qtwebengine
 
 # Built in for people who write code: Git (Code, the Dotos app, is the editor)
 git
@@ -129,3 +127,8 @@ libnotify-bin
 pciutils
 fonts-dejavu-core
 power-profiles-daemon
+
+# The Dotos name in the terminal: lsb_release and fastfetch say Dotos; the UEFI boot entry is renamed
+lsb-release
+fastfetch
+efibootmgr

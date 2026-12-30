@@ -1,0 +1,11 @@
+[Unit]
+Description=Name the UEFI boot entry Dotos
+ConditionPathExists=/sys/firmware/efi/efivars
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/dotos/dotos-efi-name
+
+[Install]
+WantedBy=multi-user.target

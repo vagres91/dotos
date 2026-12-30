@@ -1,12 +1,8 @@
 #!/bin/sh
 set -e
-# Name of the system. ID stays debian so snapd and other tools keep working.
-dpkg-divert --local --rename --divert /usr/lib/os-release.debian --add /usr/lib/os-release
-sed -e 's/^PRETTY_NAME=.*/PRETTY_NAME="Dotos 0.1 (Debian 13)"/' -e 's/^NAME=.*/NAME="Dotos"/' /usr/lib/os-release.debian > /usr/lib/os-release
-echo 'LOGO=dotos' >> /usr/lib/os-release
-# /etc/os-release must show the same name
-rm -f /etc/os-release
-cp /usr/lib/os-release /etc/os-release
+# The system's name (os-release, /etc/issue, motd) comes from the dotos-desktop package, so it
+# also updates on installed computers. Here only a check that it worked.
+grep -q '^NAME="Dotos"' /etc/os-release
 
 # Icons for the Dotos icon theme
 gtk-update-icon-cache -f -q /usr/share/icons/Dotos 2>/dev/null || true
@@ -14,9 +10,11 @@ gtk-update-icon-cache -f -q /usr/share/icons/Dotos 2>/dev/null || true
 # Surf is the web browser
 update-mime-database /usr/share/mime 2>/dev/null || true
 update-desktop-database -q /usr/local/share/applications 2>/dev/null || true
-xdg-mime default dotos-surf.desktop x-scheme-handler/http x-scheme-handler/https text/html 2>/dev/null || true
+# (the real Surf, package db-surf, the newest release from github.com/vagres91/db-surf)
+test -f /usr/share/applications/db-surf.desktop
+xdg-mime default db-surf.desktop x-scheme-handler/http x-scheme-handler/https text/html 2>/dev/null || true
 mkdir -p /etc/xdg
-printf '[Default Applications]\nx-scheme-handler/http=dotos-surf.desktop\nx-scheme-handler/https=dotos-surf.desktop\ntext/html=dotos-surf.desktop\n' > /etc/xdg/mimeapps.list
+printf '[Default Applications]\nx-scheme-handler/http=db-surf.desktop\nx-scheme-handler/https=db-surf.desktop\ntext/html=db-surf.desktop\napplication/xhtml+xml=db-surf.desktop\n' > /etc/xdg/mimeapps.list
 
 # The Dotos apps open folders, pictures, text and archives
 {
@@ -36,6 +34,32 @@ for d in systemsettings org.kde.spectacle org.kde.dolphin org.kde.konsole org.kd
   if [ -f /usr/share/applications/$d.desktop ]; then
     sed -e '/^NoDisplay=/d' -e 's/^\[Desktop Entry\]$/[Desktop Entry]\nNoDisplay=true/' /usr/share/applications/$d.desktop > /usr/local/share/applications/$d.desktop
   fi
+done
+
+# Raven (reminders) comes with Dotos. It runs a small .NET server for the reminders, so the
+# .NET 10 SDK comes too, from Microsoft's Debian 13 repository (it then updates through apt).
+curl -fsSL --retry 3 -o /tmp/packages-microsoft-prod.deb https://packages.microsoft.com/config/debian/13/packages-microsoft-prod.deb
+dpkg -i /tmp/packages-microsoft-prod.deb
+rm -f /tmp/packages-microsoft-prod.deb
+apt-get update -q
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends dotnet-sdk-10.0
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+# Raven's server, built now so Raven opens at once, also without internet. Raven looks for it in
+# ~/.local/share/com.alchemia.raven/api and builds it itself only when a newer Raven brings new source.
+prebuild_raven() {
+    src=/root/raven-api
+    [ -d $src ] || return 1
+    d=/etc/skel/.local/share/com.alchemia.raven/api
+    mkdir -p $d
+    for f in RavenApi.csproj Models.cs Program.cs ReminderService.cs ReminderTools.cs Seed.cs appsettings.json; do cp $src/$f $d/ || return 1; done
+    (cd $d && dotnet build -c Release -o build -v q) || return 1
+    test -f $d/build/RavenApi.dll
+}
+prebuild_raven || { echo "Raven's server is not built in; Raven builds it on its first start"; rm -rf /etc/skel/.local/share/com.alchemia.raven; }
+rm -rf /etc/skel/.local/share/com.alchemia.raven/api/obj /root/raven-api /root/.nuget /root/.dotnet /root/.local/share/NuGet /tmp/NuGetScratch* /tmp/MSBuildTemp*
+# Raven's own menu entry is replaced by ours (dotos-raven.desktop, our icon)
+for f in $(grep -l '^Exec=raven' /usr/share/applications/*.desktop 2>/dev/null); do
+    sed -e '/^NoDisplay=/d' -e 's/^\[Desktop Entry\]$/[Desktop Entry]\nNoDisplay=true/' "$f" > /usr/local/share/applications/$(basename "$f")
 done
 
 # Flathub is ready to use, nothing to add by hand
@@ -80,6 +104,12 @@ passwordRequirements:
 allowWeakPasswords: true
 allowWeakPasswordsDefault: true
 userShell: /bin/bash
+# The computer's name on the network: <login>-dotos, which the person can change on that page
+hostname:
+    location: EtcFile
+    writeHostsFile: true
+    template: "${login}-dotos"
+    forbidden_names: [ localhost ]
 CONF
 fi
 # Dotos fits in about 10 GB, so a 20 GB disk is enough (Debian asks for more)
@@ -94,6 +124,8 @@ find /etc/skel -name 'install-debian.desktop' -delete || true
 
 # Updates install by themselves once Dotos is on a disk (apt, and Flatpak apps; snaps update on their own)
 systemctl enable dotos-flatpak-update.timer dotos-update.timer
+# The computer's own boot menu (UEFI) says "Dotos", not "debian"
+systemctl enable dotos-efi-name.service
 
 fc-cache -f
 plymouth-set-default-theme dotos

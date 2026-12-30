@@ -43,7 +43,7 @@ Window {
         const dots = ["1fbf8f", "2f93d6", "ff5b37", "8b4af0", "19c0e6", "5d67ee", "6a2ae0", "e5242f", "f2b01e", "e2449a"]
             .map(h => e + "38;2;" + parseInt(h.slice(0, 2), 16) + ";" + parseInt(h.slice(2, 4), 16) + ";" + parseInt(h.slice(4), 16) + "m●").join(" ");
         const os = Sys.run(["sh", "-c", ". /etc/os-release 2>/dev/null; echo \"$PRETTY_NAME\""]).trim() || "Dotos";
-        return "\n  " + e + "1m" + Sys.user + "@dotos" + r + "\n  " + e + "2mSystem:" + r + " " + os + "\n  " + e + "2mDesktop:" + r + " KDE Plasma\n  "
+        return "\n  " + e + "1m" + Sys.user + "@dotos" + r + "\n  " + e + "2mSystem:" + r + " " + os + "\n  " + e + "2mDesktop:" + r + " Dotos Desktop\n  "
             + e + "2mFont:" + r + " DM Sans\n  " + dots + r + "\n\n";
     }
     Component.onCompleted: addTab(startDir(), startCmd())

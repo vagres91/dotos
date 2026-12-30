@@ -1,0 +1,24 @@
+#!/bin/sh
+# Shows "Dotos" instead of "debian" in the computer's own boot menu (UEFI firmware).
+# Debian's GRUB registers itself as "debian"; this adds the same loader again under the name
+# Dotos and only then takes the "debian" entry away. Runs at every start, because a GRUB
+# update can bring the "debian" entry back. The files stay in \EFI\debian (Secure Boot needs that).
+[ -d /sys/firmware/efi/efivars ] || exit 0
+[ -e /run/live/medium ] && exit 0
+command -v efibootmgr >/dev/null || exit 0
+efibootmgr -v 2>/dev/null | grep -iE '^Boot[0-9a-f]{4}\*? +debian[[:space:]]' | while read -r line; do
+    num=$(printf '%s\n' "$line" | cut -c5-8)
+    loader=$(printf '%s\n' "$line" | grep -ioE '\\EFI\\debian\\[^ )]+\.efi' | head -n1)
+    part=$(printf '%s\n' "$line" | sed -nE 's/.*HD\(([0-9]+),GPT,([0-9a-fA-F-]+),.*/\1 \2/p' | head -n1)
+    [ -n "$loader" ] && [ -n "$part" ] || continue
+    pnum=${part%% *}; uuid=$(printf '%s' "${part#* }" | tr 'A-F' 'a-f')
+    dev=$(readlink -f "/dev/disk/by-partuuid/$uuid") || continue
+    disk=$(lsblk -no pkname "$dev" 2>/dev/null | head -n1)
+    [ -n "$disk" ] || continue
+    # an entry named Dotos with this loader already there? then only the old one goes
+    if ! efibootmgr -v | grep -iE '^Boot[0-9a-f]{4}\*? +Dotos[[:space:]]' | grep -qiF "$loader"; then
+        efibootmgr -q -c -d "/dev/$disk" -p "$pnum" -L Dotos -l "$loader" || continue
+    fi
+    efibootmgr -q -b "$num" -B || true
+done
+exit 0

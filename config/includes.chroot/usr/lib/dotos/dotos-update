@@ -1,13 +1,17 @@
 #!/usr/bin/python3
-# Updates the Dotos parts of this computer (package dotos-desktop: desktop, built-in apps, looks)
-# from GitHub, where every tested Dotos build publishes it (public repo vagres91/dotos,
-# release "dotos-desktop"). Debian packages update through apt as usual.
-#   dotos-update check   prints {"current": ..., "latest": ..., "newer": true|false} as JSON
-#   dotos-update apply   downloads and installs the newer version (needs root)
+# Updates the Dotos parts of this computer from GitHub:
+#  - package dotos-desktop (desktop, built-in apps, looks), which every tested Dotos build
+#    publishes (public repo vagres91/dotos, release "dotos-desktop");
+#  - our own apps that come with Dotos (DotBase, Surf, Raven: /usr/share/dotos/github-apps.json),
+#    from the newest release of each app's repository.
+# Debian packages update through apt as usual.
+#   dotos-update check   prints {"current": ..., "latest": ..., "newer": true|false, "apps": [...]} as JSON
+#   dotos-update apply   downloads and installs what is newer (needs root)
 #   dotos-update auto    same as apply, quietly, for the daily timer; does nothing on the live system
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -41,14 +45,114 @@ def latest():
     return m
 
 
+APPS = "/usr/share/dotos/github-apps.json"
+OFFERED = "/var/lib/dotos/apps-offered"
+
+
+def installed(pkg):
+    r = subprocess.run(["dpkg-query", "-W", "-f", "${Status} ${Version}", pkg], capture_output=True, text=True)
+    p = r.stdout.split()
+    return p[3] if r.returncode == 0 and len(p) == 4 and p[2] == "installed" else ""
+
+
+def apps():
+    try:
+        with open(APPS) as f:
+            return [a for a in json.load(f) if a.get("package") and re.fullmatch(r"[\w.-]+/[\w.-]+", a.get("repo", ""))]
+    except (OSError, ValueError):
+        return []
+
+
+def app_latest(a):
+    """version, file name, url and sha256 (or "") of the app's newest .deb on GitHub"""
+    rel = json.loads(fetch("https://api.github.com/repos/%s/releases/latest" % a["repo"]))
+    rx = re.compile(a["asset"])
+    asset = next((x for x in rel.get("assets", []) if rx.match(x.get("name", ""))), None)
+    if not asset or "/" in asset["name"]:
+        raise ValueError("no .deb in the newest %s release" % a["app"])
+    digest = asset.get("digest") or ""
+    return (rel.get("tag_name", "").lstrip("v"), asset["name"], asset["browser_download_url"],
+            digest[7:] if digest.startswith("sha256:") else "")
+
+
+def offered():
+    try:
+        with open(OFFERED) as f:
+            return set(f.read().split())
+    except OSError:
+        return set()
+
+
+def apps_state():
+    out = []
+    for a in apps():
+        cur = installed(a["package"])
+        try:
+            ver = app_latest(a)[0]
+        except Exception:
+            ver = ""
+        out.append({"app": a["app"], "current": cur, "latest": ver, "newer": bool(cur and ver and newer(ver, cur))})
+    return out
+
+
+def install_deb(data, name, pkg):
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, name)
+        with open(path, "wb") as f:
+            f.write(data)
+        os.chmod(d, 0o755)
+        got = subprocess.run(["dpkg-deb", "-f", path, "Package"], capture_output=True, text=True).stdout.strip()
+        if got != pkg:
+            print("%s is not the package %s, nothing was changed" % (name, pkg), file=sys.stderr)
+            return 1
+        env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
+        return subprocess.run(["apt-get", "install", "-y", "-q", path], env=env).returncode
+
+
+def apps_apply(quiet=False):
+    """Updates our apps. An app that is not installed is put on once (a computer that had Dotos
+    before the app came with it); if the person takes it away later, it stays away."""
+    done = offered()
+    rc = 0
+    for a in apps():
+        pkg = a["package"]
+        cur = installed(pkg)
+        if not cur and pkg in done:
+            continue
+        try:
+            ver, name, url, sha = app_latest(a)
+            if cur and not newer(ver, cur):
+                quiet or print("%s is up to date (%s)" % (a["app"], cur))
+                continue
+            data = fetch(url, timeout=600)
+            if sha and hashlib.sha256(data).hexdigest() != sha:
+                print("the %s download is damaged, nothing was changed" % a["app"], file=sys.stderr)
+                rc = 1
+                continue
+            r = install_deb(data, name, pkg)
+            rc = rc or r
+            if r == 0:
+                quiet or print("%s is updated to %s." % (a["app"], ver))
+                done.add(pkg)
+        except Exception as e:
+            print("no %s update now: %s" % (a["app"], e), file=sys.stderr)
+    try:
+        os.makedirs("/var/lib/dotos", exist_ok=True)
+        with open(OFFERED, "w") as f:
+            f.write("\n".join(sorted(done | {a["package"] for a in apps() if installed(a["package"])})) + "\n")
+    except OSError:
+        pass
+    return rc
+
+
 def check():
     cur = current()
     try:
         m = latest()
     except Exception:
-        print(json.dumps({"current": cur, "latest": "", "newer": False, "error": "offline"}))
+        print(json.dumps({"current": cur, "latest": "", "newer": False, "error": "offline", "apps": apps_state()}))
         return 0
-    print(json.dumps({"current": cur, "latest": m["version"], "newer": newer(m["version"], cur)}))
+    print(json.dumps({"current": cur, "latest": m["version"], "newer": newer(m["version"], cur), "apps": apps_state()}))
     return 0
 
 
@@ -56,6 +160,15 @@ def apply(quiet=False):
     if os.geteuid() != 0:
         print("dotos-update apply needs root", file=sys.stderr)
         return 1
+    try:
+        r = apply_desktop(quiet)
+    except Exception as e:
+        print("no Dotos desktop update now: %s" % e, file=sys.stderr)
+        r = 1
+    return apps_apply(quiet) or r
+
+
+def apply_desktop(quiet=False):
     m = latest()
     cur = current()
     if not newer(m["version"], cur):

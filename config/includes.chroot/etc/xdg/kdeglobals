@@ -1,5 +1,5 @@
 [General]
-BrowserApplication=dotos-surf.desktop
+BrowserApplication=db-surf.desktop
 ColorScheme=Dotos
 Name=Dotos
 AccentColor=93,103,238

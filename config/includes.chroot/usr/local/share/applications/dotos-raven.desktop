@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Raven
+GenericName=Reminders
+Comment=Reminders for your study week, on the computer and the iPhone
+Exec=raven
+Icon=dotos-raven
+Terminal=false
+Categories=Office;Utility;
+StartupWMClass=raven

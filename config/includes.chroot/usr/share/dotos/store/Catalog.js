@@ -1,11 +1,11 @@
 .pragma library
 // What the Store shows, the same as the web preview (desktop-preview/store.js), with where each app really comes from:
-// fp = Flathub id, sn = Snap name, deb = Debian packages, kde = a KDE Store search.
+// fp = Flathub id, sn = Snap name, deb = system packages (apt), kde = an add-on search on store.kde.org.
 
-var SRC = { DotBase: "Your own apps", Snap: "Apps from the Snap Store", Flatpak: "Apps from Flathub", Debian: "Fonts and system updates", "KDE Store": "Themes and widgets for the desktop" };
-var SRC_ICON = { DotBase: "layers", Snap: "bag", Flatpak: "inbox", Debian: "disc", "KDE Store": "sparkles" };
-var CATS = [["Accessibility", "person"], ["Development", "code"], ["Education", "landmark"], ["Games", "gamepad"], ["Graphics", "palette"], ["Internet", "globe"], ["Multimedia", "film"], ["Office", "fileText"], ["Science & Math", "flask"], ["System", "settings"], ["Utilities", "wrench"], ["Application Addons", "puzzle"], ["Fonts", "letter"], ["Plasma Addons", "sparkles"]];
-var UPD = [["Dotos", "Dotos", "Desktop and built-in apps, from GitHub"], ["DotBase", "DotBase apps", "From GitHub"], ["Flatpak", "Flatpak apps", "From Flathub"], ["Snap", "Snap apps", "From the Snap Store"], ["Debian", "System", "From Debian"]];
+var SRC = { DotBase: "Your own apps", Snap: "Apps from the Snap Store", Flatpak: "Apps from Flathub", System: "Fonts and system updates", "Add-ons": "Themes and widgets for the desktop" };
+var SRC_ICON = { DotBase: "layers", Snap: "bag", Flatpak: "inbox", System: "disc", "Add-ons": "sparkles" };
+var CATS = [["Accessibility", "person"], ["Development", "code"], ["Education", "landmark"], ["Games", "gamepad"], ["Graphics", "palette"], ["Internet", "globe"], ["Multimedia", "film"], ["Office", "fileText"], ["Science & Math", "flask"], ["System", "settings"], ["Utilities", "wrench"], ["Application Addons", "puzzle"], ["Fonts", "letter"], ["Desktop Add-ons", "sparkles"]];
+var UPD = [["Dotos", "Dotos", "Desktop and built-in apps, from GitHub"], ["DotBase", "DotBase apps", "From GitHub"], ["Flatpak", "Flatpak apps", "From Flathub"], ["Snap", "Snap apps", "From the Snap Store"], ["System", "System", "Security fixes and system updates"]];
 var POPULAR = ["VLC", "Steam", "GIMP", "Video Downloader", "Wine", "SuperTuxKart"];
 var CHOICE = ["KolourPaint", "Kate", "Krita", "KPatience"];
 
@@ -15,8 +15,8 @@ function A(n, d, cat, sub, k, i, fp, sn, extra) {
     if (sn) from.push("Snap");
     var a = { n: n, d: d, cat: cat, sub: sub, k: k, i: i, fp: fp || "", sn: sn || "", deb: "", kde: "", from: from };
     for (var x in (extra || {})) a[x] = extra[x];
-    if (a.deb) a.from = ["Debian"];
-    if (a.kde) a.from = ["KDE Store"];
+    if (a.deb) a.from = ["System"];
+    if (a.kde) a.from = ["Add-ons"];
     return a;
 }
 
@@ -60,13 +60,13 @@ var CAT = [
     A("Noto Fonts", "Letters for nearly every language", "Fonts", "", "#2f93d6", "letter", "", "", { deb: "fonts-noto" }),
     A("Fira Code", "Font for writing code", "Fonts", "", "#e2449a", "letter", "", "", { deb: "fonts-firacode" }),
     A("JetBrains Mono", "Clear font for long coding days", "Fonts", "", "#8b4af0", "letter", "", "", { deb: "fonts-jetbrains-mono" }),
-    A("Papirus", "Colorful icon set", "Plasma Addons", "Icons", "#3fa7d6", "photos", "", "", { deb: "papirus-icon-theme" }),
-    A("Bibata", "Rounded mouse cursors", "Plasma Addons", "Cursors", "#f2b01e", "pin", "", "", { kde: "Bibata" }),
-    A("Panel Colorizer", "Color and shape your panels", "Plasma Addons", "Widgets", "#1fbf8f", "palette", "", "", { kde: "Panel Colorizer" })
+    A("Papirus", "Colorful icon set", "Desktop Add-ons", "Icons", "#3fa7d6", "photos", "", "", { deb: "papirus-icon-theme" }),
+    A("Bibata", "Rounded mouse cursors", "Desktop Add-ons", "Cursors", "#f2b01e", "pin", "", "", { kde: "Bibata" }),
+    A("Panel Colorizer", "Color and shape your panels", "Desktop Add-ons", "Widgets", "#1fbf8f", "palette", "", "", { kde: "Panel Colorizer" })
 ];
 
 var DOTOS = { n: "Dotos desktop", d: "Desktop, top bar, dock, Core and the built-in apps", k: "#4f7cff", i: "monitor", cat: "System", from: ["Dotos"], dotos: true };
-var SYS = { n: "Dotos system", d: "Security fixes and system files", k: "#6b7285", i: "monitor", cat: "System", from: ["Debian"], system: true };
+var SYS = { n: "Dotos system", d: "Security fixes and system files", k: "#6b7285", i: "monitor", cat: "System", from: ["System"], system: true };
 
 // the DotBase apps by registry id, with their colour and icon (like the dock)
 var OWN = {

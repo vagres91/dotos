@@ -147,7 +147,7 @@ Window {
             ["Animations", "sparkles", () => [animRow("Windows and menus"), moveRow()]]]],
         ["Apps & Windows", "#f2b01e", [
             ["Default Applications", "star", () => [
-                defApp("Web", "web", [["dotos-surf.desktop", "Surf"], ["firefox-esr.desktop", "Firefox"]], "x-scheme-handler/http;x-scheme-handler/https;text/html"),
+                defApp("Web", "web", [["db-surf.desktop", "Surf"], ["firefox-esr.desktop", "Firefox"]], "x-scheme-handler/http;x-scheme-handler/https;text/html"),
                 defApp("Pictures", "pic", [["dotos-photos.desktop", "Photos"], ["dotbase-media.desktop", "Media"]], "image/png;image/jpeg;image/webp;image/gif;image/bmp"),
                 defApp("Documents", "doc", [["dotbase-pdev.desktop", "Pdev"], ["dotos-code.desktop", "Code"]], "application/pdf;application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
                 defApp("Text and code", "txt", [["dotos-code.desktop", "Code"]], "text/plain;text/markdown;application/json"),
@@ -155,7 +155,7 @@ Window {
                 defApp("Terminal", "trm", [["dotos-terminal.desktop", "Terminal"]], "x-scheme-handler/terminal")]],
             ["Notifications", "bell", () => [dndRow("Hides every notification"),
                 go("bell", "Try it", "Shows a sample notification", "Show", () => Sys.start(["notify-send", "-a", "Settings", "-i", "dotos-settings", "Notifications work", "This is how they look on Dotos."])),
-                hd("Apps that may notify")].concat(appRows("nt-", ["surf", "edu", "music", "tv", "media", "star", "link", "iptv", "pdev", "store"], true))],
+                hd("Apps that may notify")].concat(appRows("nt-", ["surf", "raven", "edu", "music", "tv", "media", "star", "link", "iptv", "pdev", "store"], true))],
             ["Window Management", "windowplus", () => [{ kind: "ctl" },
                 sw("Snap to the edges", "Drag a window to a side to fill half, to a corner for a quarter, to the top to fill the screen",
                     () => kr("kwinrc", "Windows", "ElectricBorderTiling", "true") !== "false",
@@ -186,11 +186,11 @@ Window {
                 sw("Lock after sleep", "", () => kr("kscreenlockerrc", "Daemon", "LockOnResume", "true") !== "false", (v) => kw("kscreenlockerrc", "Daemon", "LockOnResume", v))]],
             ["Application Permissions", "shield", () => [hd("Camera")].concat(appRows("p-cam-", ["surf", "media"], false), [hd("Microphone")], appRows("p-mic-", ["surf", "edu"], false),
                 [hd("Location")], appRows("p-loc-", ["surf", "star"], false))],
-            ["Password Wallet", "key", () => [sw("Save passwords in KDE Wallet", "Kept on this computer, opened by your login", () => kr("kwalletrc", "Wallet", "Enabled", "true") !== "false", (v) => kw("kwalletrc", "Wallet", "Enabled", v)),
+            ["Password Wallet", "key", () => [sw("Save passwords in the wallet", "Kept on this computer, opened by your login", () => kr("kwalletrc", "Wallet", "Enabled", "true") !== "false", (v) => kw("kwalletrc", "Wallet", "Enabled", v)),
                 sw("Close the wallet when the screen locks", "", () => kr("kwalletrc", "Wallet", "Close on Screensaver", "false") === "true", (v) => kw("kwalletrc", "Wallet", "Close on Screensaver", v))]],
             ["Recent Files", "clock", () => [sw("Remember recent files", "", storedB("rec", true), store("rec")),
-                seg("Keep them for", "", [["1", "1 month"], ["3", "3 months"], ["0", "Forever"]], stored("rkp", "1"), store("rkp"))]],
-            ["User Feedback", "messageSquare", () => [sw("Send usage information to KDE", "Off unless you turn it on", () => kr("PlasmaUserFeedback", "Global", "FeedbackLevel", "0") !== "0", (v) => kw("PlasmaUserFeedback", "Global", "FeedbackLevel", v ? 16 : 0))]]]],
+                seg("Keep them for", "", [["1", "1 month"], ["3", "3 months"], ["0", "Forever"]], stored("rkp", "1"), store("rkp"))]]
+            ]],
         ["Language & Time", "#5d67ee", [
             ["Region & Language", "globe", () => [
                 seg("Language", "Applies after you log in again", [["en_US", "English"], ["tr_TR", "Türkçe"]], () => kr("plasma-localerc", "Translations", "LANGUAGE", "en_US").indexOf("tr") === 0 ? "tr_TR" : "en_US",
@@ -209,9 +209,9 @@ Window {
                 seg("Dark starts at", "", [["18", "18:00"], ["19", "19:00"], ["20", "20:00"], ["21", "21:00"]], () => Sys.conf("Look", "darkAt", "19"), (v) => Sys.setConf("Look", "darkAt", v)),
                 themeRow(), nightRow()]]]],
         ["System", "#6a7bd0", [
-            ["About this System", "info", () => { const a = Sys.about(); return [{ kind: "about" }, info("monitor", "System", a.os), info("layers", "Desktop", "KDE Plasma " + a.plasma),
+            ["About this System", "info", () => { const a = Sys.about(); return [{ kind: "about" }, info("monitor", "System", a.os), info("layers", "Desktop", "Dotos Desktop " + (Sys.read("/usr/share/dotos/version").trim() || a.plasma)),
                 info("cpu", "Processor", a.cpu + " (" + a.cores + " cores)"), info("sliders", "Memory", a.memory), info("tv", "Graphics", a.gpu),
-                info("disc", "Disk", a.disk + ", " + a.free + " free"), info("terminal", "Kernel", a.kernel), info("bag", "Apps", "DotBase apps, plus Snap and Flatpak apps from Store")]; }],
+                info("disc", "Disk", a.disk + ", " + a.free + " free"), info("terminal", "Kernel", a.kernel), info("bag", "Apps", "DotBase apps, Surf and Raven, plus Snap and Flatpak apps from Store")]; }],
             ["Driver Manager", "cpu", () => { const a = Sys.about(); return [info("tv", "Graphics", a.gpu), sw("Offer drivers from the maker", "NVIDIA cards often need this", storedB("drv", true), store("drv"))]; }],
             ["Power Management", "battery", () => {
                 const L = [];
@@ -226,17 +226,17 @@ Window {
                 }
                 return L;
             }],
-            ["Software Update", "refresh", () => [info("monitor", "Dotos " + (Sys.read("/usr/share/dotos/version").trim() || "0.1"), "The desktop and built-in apps update by themselves every day, from GitHub"),
-                go("download", "Update Dotos now", "Gets the newest desktop and built-in apps", "Update",
+            ["Software Update", "refresh", () => [info("monitor", "Dotos " + (Sys.read("/usr/share/dotos/version").trim() || "0.1"), "Dotos, its built-in apps, DotBase, Surf and Raven update by themselves every day"),
+                go("download", "Update Dotos now", "Gets the newest Dotos, DotBase, Surf and Raven", "Update",
                 () => Sys.start(["dotos-terminal", "-e", "pkexec /usr/lib/dotos/dotos-update apply; echo; read -p 'Press Enter to close' x"])),
-                go("refresh", "Updates", "DotBase apps come from GitHub, other apps from Flathub, Snap and Debian", "Open Store",
+                go("refresh", "Updates", "Our apps come from GitHub, other apps from Flathub and Snap, system fixes from Dotos", "Open Store",
                 () => Sys.start(["gio", "launch", "/usr/local/share/applications/dotbase-store.desktop"])),
                 sw("Update apps by themselves", "", storedB("aup", false), store("aup")),
                 seg("Look for updates", "", [["d", "Every day"], ["w", "Every week"]], stored("chk", "d"), store("chk"))]],
             ["Users", "users", () => [{ kind: "user" },
                 go("key", "Password", "Change the password you log in with", "Change", () => Sys.start(["dotos-terminal", "-e", "passwd; echo; read -p 'Press Enter to close' x"])),
                 go("person", "Add a user", "Each user gets their own files and look", "Add", () => Sys.start(["dotos-terminal", "-e", "read -p 'Name for the new user: ' n && sudo adduser \"$n\"; read -p 'Press Enter to close' x"]))]],
-            ["Autostart", "power", () => [hd("Open these when you log in")].concat(["music", "surf", "edu", "star"].map(id => sw(app_(id).name, "", () => Sys.autostart(app_(id).desktop),
+            ["Autostart", "power", () => [hd("Open these when you log in")].concat(["music", "surf", "raven", "edu", "star"].map(id => sw(app_(id).name, "", () => Sys.autostart(app_(id).desktop),
                 (v) => Sys.setAutostart(app_(id).desktop, v), app_(id))).concat([sw("Files", "", () => Sys.autostart("dotos-files"), (v) => Sys.setAutostart("dotos-files", v), app_("files"))]))],
             ["Session", "rotate", () => [seg("After a restart", "", [["emptySession", "Start clean"], ["restorePreviousLogout", "Open the last windows"]],
                 () => kr("ksmserverrc", "General", "loginMode", "emptySession"), (v) => kw("ksmserverrc", "General", "loginMode", v)),
