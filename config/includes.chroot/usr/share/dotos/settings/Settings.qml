@@ -31,6 +31,7 @@ Window {
     function sw(t, s, get, set, extra) { return { kind: "sw", t: t, s: s || "", get: get, set: set, x: extra }; }
     function seg(t, s, opts, get, set) { return { kind: "seg", t: t, s: s || "", o: opts, get: get, set: set }; }
     function rng(t, s, get, set, min, max, unit) { return { kind: "rng", t: t, s: s || "", get: get, set: set, min: min === undefined ? 0 : min, max: max || 100, unit: unit === undefined ? "%" : unit }; }
+    function pick(t, s, opts, get, set) { return { kind: "pick", t: t, s: s || "", o: opts, get: get, set: set }; }
     function info(i, t, s) { return { kind: "info", i: i, t: t, s: s || "" }; }
     function go(i, t, s, label, run) { return { kind: "go", i: i, t: t, s: s || "", label: label, run: run }; }
     function hd(t) { return { kind: "h", t: t }; }
@@ -45,6 +46,17 @@ Window {
     function dockRow() { return seg("Dock", "", [["left", "Left"], ["bottom", "Bottom"]], () => Sys.conf("Look", "dock", "left"), (v) => Sys.setDock(v)); }
     function nightRow() { return sw("Night light", "Warmer colors, easier on the eyes", () => kr("kwinrc", "NightColor", "Active", "false") === "true",
         (v) => { kw("kwinrc", "NightColor", "Active", v); Sys.kwinReload(); }); }
+    function warmRow() { return rng("Night light warmth", "Lower is warmer", () => Number(kr("kwinrc", "NightColor", "NightTemperature", "4500")),
+        (v) => { kw("kwinrc", "NightColor", "NightTemperature", Math.round(v / 100) * 100); Sys.kwinReload(); }, 2500, 6500, "K"); }
+    // keyboard layouts: [layout|variant, name]
+    readonly property var layouts: [["tr|", "Turkish Q"], ["tr|f", "Turkish F"], ["us|", "English (US)"], ["gb|", "English (UK)"], ["us|intl", "English (US, international)"],
+        ["de|", "German"], ["fr|", "French"], ["es|", "Spanish"], ["it|", "Italian"], ["pt|", "Portuguese"], ["nl|", "Dutch"], ["se|", "Swedish"],
+        ["ru|", "Russian"], ["ua|", "Ukrainian"], ["az|", "Azerbaijani"], ["ara|", "Arabic"]]
+    function kbList() { const l = kr("kxkbrc", "Layout", "LayoutList", "tr").split(","), v = kr("kxkbrc", "Layout", "VariantList", "").split(","); return l.map((x, i) => x + "|" + (v[i] || "")); }
+    function kbSet(list) { list = list.filter(x => x && x !== "none|"); Sys.keyboard(list.map(x => x.split("|")[0]).join(","), list.map(x => x.split("|")[1] || "").join(",")); }
+    readonly property var zones: ["Europe/Istanbul", "Europe/London", "Europe/Berlin", "Europe/Paris", "Europe/Amsterdam", "Europe/Madrid", "Europe/Rome", "Europe/Athens",
+        "Europe/Moscow", "Asia/Baku", "Asia/Dubai", "Asia/Tehran", "Asia/Karachi", "Asia/Kolkata", "Asia/Shanghai", "Asia/Tokyo",
+        "Australia/Sydney", "Africa/Cairo", "America/New_York", "America/Chicago", "America/Los_Angeles", "America/Sao_Paulo", "UTC"]
     function dndRow(s) { return sw("Do not disturb", s || "Hides notifications", storedB("dnd", false), (v) => { put("dnd", v); Sys.setConf("Quick", "dnd", v); }); }
     function textRow(t) { return seg(t, "Changes everything inside windows", [["9", "Small"], ["10", "Normal"], ["12", "Large"]],
         () => { const f = kr("kdeglobals", "General", "font", "DM Sans,10"); return String(Math.round(Number(f.split(",")[1]) || 10)); },
@@ -63,13 +75,33 @@ Window {
                 rng("Pointer speed", "", () => Math.round((Number(conf("ptr", "0")) + 1) * 50), (v) => { put("ptr", (v / 50 - 1).toFixed(2)); Sys.input("mouse", "pointerAcceleration", v / 50 - 1); }),
                 sw("Left-handed", "Swaps the left and right button", storedB("left", false), (v) => { put("left", v); Sys.input("mouse", "leftHanded", v); Sys.input("touchpad", "leftHanded", v); }),
                 rng("Scroll speed", "", () => Number(conf("whl", "40")), (v) => { put("whl", v); Sys.input("mouse", "scrollFactor", Math.max(0.1, v / 40)); }),
+                seg("Acceleration", "Adaptive speeds up quick moves, Flat keeps one speed (for games)", [["adaptive", "Adaptive"], ["flat", "Flat"]], stored("macc", "adaptive"),
+                    (v) => { put("macc", v); Sys.input("mouse", "pointerAccelerationProfileFlat", v === "flat"); Sys.input("mouse", "pointerAccelerationProfileAdaptive", v !== "flat"); }),
+                sw("Natural scrolling", "The page moves with the wheel", storedB("mnat", false), (v) => { put("mnat", v); Sys.input("mouse", "naturalScroll", v); }),
+                sw("Middle click with both buttons", "", storedB("mmid", false), (v) => { put("mmid", v); Sys.input("mouse", "middleEmulation", v); }),
                 hd("Touchpad"),
+                rng("Touchpad speed", "", () => Math.round((Number(conf("tptr", "0")) + 1) * 50), (v) => { put("tptr", (v / 50 - 1).toFixed(2)); Sys.input("touchpad", "pointerAcceleration", v / 50 - 1); }),
                 sw("Tap to click", "", storedB("tap", true), (v) => { put("tap", v); Sys.input("touchpad", "tapToClick", v); }),
-                sw("Natural scrolling", "The page follows your fingers", storedB("nat", true), (v) => { put("nat", v); Sys.input("touchpad", "naturalScroll", v); })]],
+                sw("Tap and drag", "Tap twice and hold to move things", storedB("tdrag", true), (v) => { put("tdrag", v); Sys.input("touchpad", "tapAndDrag", v); }),
+                sw("Natural scrolling", "The page follows your fingers", storedB("nat", true), (v) => { put("nat", v); Sys.input("touchpad", "naturalScroll", v); }),
+                sw("Scroll with two fingers", "Off: scroll on the right edge", storedB("t2f", true), (v) => { put("t2f", v); Sys.input("touchpad", "scrollTwoFinger", v); Sys.input("touchpad", "scrollEdge", !v); }),
+                seg("Right click", "", [["finger", "Two fingers"], ["area", "Bottom right corner"]], stored("tclk", "finger"),
+                    (v) => { put("tclk", v); Sys.input("touchpad", "clickMethodClickfinger", v === "finger"); Sys.input("touchpad", "clickMethodAreas", v === "area"); }),
+                sw("Turn off while typing", "", storedB("tdwt", true), (v) => { put("tdwt", v); Sys.input("touchpad", "disableWhileTyping", v); })]],
             ["Keyboard", "keyboard", () => [
-                seg("Layout", "", [["trq", "Turkish Q"], ["trf", "Turkish F"], ["us", "English (US)"]],
-                    () => { const l = kr("kxkbrc", "Layout", "LayoutList", "tr"), v = kr("kxkbrc", "Layout", "VariantList", ""); return l.indexOf("us") === 0 ? "us" : v.indexOf("f") === 0 ? "trf" : "trq"; },
-                    (v) => Sys.keyboard(v === "us" ? "us" : "tr", v === "trf" ? "f" : "")),
+                hd("Layouts"),
+                pick("Layout", "", app.layouts, () => kbList()[0], (v) => { const l = kbList(); l[0] = v; kbSet(l); }),
+                pick("Second layout", "Switch between the two with the keys below", [["none|", "None"]].concat(app.layouts), () => kbList()[1] || "none|",
+                    (v) => { const l = kbList(); kbSet([l[0], v]); }),
+                seg("Switch layouts with", "", [["grp:alt_shift_toggle", "Alt + Shift"], ["grp:win_space_toggle", "Super + Space"], ["grp:ctrl_shift_toggle", "Ctrl + Shift"]],
+                    () => (kr("kxkbrc", "Layout", "Options", "grp:alt_shift_toggle").match(/grp:[a-z_]+/) || ["grp:alt_shift_toggle"])[0],
+                    (v) => { kw("kxkbrc", "Layout", "ResetOldOptions", "true"); kw("kxkbrc", "Layout", "Options", v); kbSet(kbList()); }),
+                seg("Caps Lock", "", [["", "Caps Lock"], ["ctrl:nocaps", "Ctrl"], ["caps:escape", "Escape"]],
+                    () => { const o = kr("kxkbrc", "Layout", "Options", ""); return o.indexOf("ctrl:nocaps") >= 0 ? "ctrl:nocaps" : o.indexOf("caps:escape") >= 0 ? "caps:escape" : ""; },
+                    (v) => { const o = kr("kxkbrc", "Layout", "Options", "grp:alt_shift_toggle").split(",").filter(x => x && x !== "ctrl:nocaps" && x !== "caps:escape");
+                        if (v) o.push(v); kw("kxkbrc", "Layout", "ResetOldOptions", "true"); kw("kxkbrc", "Layout", "Options", o.join(",")); kbSet(kbList()); }),
+                hd("Typing"),
+                rng("Repeat delay", "How long to hold a key before it repeats", () => Number(kr("kcminputrc", "Keyboard", "RepeatDelay", "600")), (v) => kw("kcminputrc", "Keyboard", "RepeatDelay", Math.round(v)), 150, 1000, " ms"),
                 rng("Repeat speed", "", () => Math.round(Number(kr("kcminputrc", "Keyboard", "RepeatRate", "25")) * 2), (v) => kw("kcminputrc", "Keyboard", "RepeatRate", Math.max(5, Math.round(v / 2)))),
                 sw("Num Lock at start", "", () => kr("kcminputrc", "Keyboard", "NumLock", "0") === "0", (v) => kw("kcminputrc", "Keyboard", "NumLock", v ? 0 : 1)),
                 hd("Shortcuts"), info("search", "Super", "Opens Core"), info("maximize", "Shift + blue button", "Fills the screen and hides the dock"),
@@ -81,21 +113,44 @@ Window {
                 return (pads.length ? pads.map(n => info("gamepad", n, "Connected")) : [info("gamepad", "No controller found", "Connect one with a cable or Bluetooth")])
                     .concat([sw("Game mode", "Hides the top bar and mutes notifications. Ctrl + Alt + G also turns it on and off", () => Sys.conf("Quick", "game", "false") === "true", (v) => Sys.setConf("Quick", "game", v))]);
             }],
-            ["Sound", "volume", () => [hd("Output"),
-                rng("Volume", "", () => Sys.volume("SINK"), (v) => Sys.setVolume("SINK", v)),
-                sw("Mute", "", () => Sys.muted("SINK"), (v) => Sys.setMuted("SINK", v)),
-                hd("Input"),
-                rng("Microphone", "", () => Sys.volume("SOURCE"), (v) => Sys.setVolume("SOURCE", v)),
-                sw("Mute the microphone", "", () => Sys.muted("SOURCE"), (v) => Sys.setMuted("SOURCE", v)),
-                hd("System"), sw("Notification sounds", "", () => kr("plasmanotifyrc", "Notifications", "PlaySound", "true") !== "false", (v) => kw("plasmanotifyrc", "Notifications", "PlaySound", v))]],
+            ["Sound", "volume", () => {
+                const outs = Sys.audioDevices("sinks"), ins = Sys.audioDevices("sources"), on = (L) => (L.find(d => d.on) || L[0] || {}).name || "";
+                const L = [hd("Output")];
+                if (outs.length > 1) L.push(pick("Play sound through", "", outs.map(d => [d.name, d.desc]), () => on(outs), (v) => Sys.setAudioDevice("sinks", v)));
+                else L.push(info("volume", outs.length ? outs[0].desc : "No speakers found", outs.length ? "Plays the sound" : "Connect speakers or headphones"));
+                L.push(rng("Volume", "", () => Sys.volume("SINK"), (v) => Sys.setVolume("SINK", v)),
+                    sw("Mute", "", () => Sys.muted("SINK"), (v) => Sys.setMuted("SINK", v)),
+                    go("volume", "Test the sound", "Plays a short sound", "Play", () => Sys.testSound()),
+                    hd("Input"));
+                if (ins.length > 1) L.push(pick("Microphone", "", ins.map(d => [d.name, d.desc]), () => on(ins), (v) => Sys.setAudioDevice("sources", v)));
+                else L.push(info("mic", ins.length ? ins[0].desc : "No microphone found", ins.length ? "Hears you" : "Connect a microphone or headset"));
+                L.push(rng("Microphone volume", "", () => Sys.volume("SOURCE"), (v) => Sys.setVolume("SOURCE", v)),
+                    sw("Mute the microphone", "", () => Sys.muted("SOURCE"), (v) => Sys.setMuted("SOURCE", v)),
+                    hd("System"), sw("Notification sounds", "", () => kr("plasmanotifyrc", "Notifications", "PlaySound", "true") !== "false", (v) => kw("plasmanotifyrc", "Notifications", "PlaySound", v)),
+                    sw("Allow volume above 100%", "Up to 150%, for quiet speakers", () => kr("plasmaparc", "General", "RaiseMaximumVolume", "false") === "true", (v) => kw("plasmaparc", "General", "RaiseMaximumVolume", v)));
+                return L;
+            }],
             ["Display & Monitor", "monitor", () => {
                 const b = Sys.brightness(), outs = Sys.outputs();
                 const L = [];
                 if (b >= 0) L.push(rng("Brightness", "", () => Sys.brightness(), (v) => Sys.setBrightness(v), 5));
-                L.push(nightRow(), hd("Screen"));
-                L.push(seg("Scale", outs.length ? outs[0].name : "", [["1", "100%"], ["1.25", "125%"], ["1.5", "150%"], ["2", "200%"]],
-                    () => outs.length ? String(outs[0].scale) : "1", (v) => Sys.screen("scale", v)));
-                if (outs.length && outs[0].rates.length) L.push(info("monitor", "Refresh rate", outs[0].rate + " Hz now, up to " + outs[0].rates[0] + " Hz"));
+                L.push(nightRow(), warmRow());
+                if (!outs.length) L.push(hd("Screen"), info("monitor", "No screen found", "The screen settings could not be read"));
+                outs.forEach(o => {
+                    const many = outs.length > 1, x = (r) => r.replace("x", " × ");
+                    L.push(hd(many ? "Screen " + o.name : "Screen"));
+                    if (many) L.push(sw("Use this screen", "", () => o.on, (v) => Sys.screen(o.name, "on", v ? "true" : "false")));
+                    if (!o.on) return;
+                    if (many) L.push(sw("Main screen", "The top bar and dock go here", () => o.main, (v) => { if (v) Sys.screen(o.name, "main", ""); }));
+                    const res = o.res.slice(0, 16);
+                    if (o.size && res.indexOf(o.size) < 0) res.unshift(o.size);
+                    L.push(pick("Resolution", o.best ? "Best for this screen: " + x(o.best) : "", res.map(r => [r, x(r) + (r === o.best ? "  (best)" : "")]), () => o.size, (v) => Sys.screen(o.name, "size", v)));
+                    if (o.rates.length > 1) L.push(pick("Refresh rate", "Higher is smoother", o.rates.map(r => [String(r), r + " Hz"]), () => String(o.rate), (v) => Sys.screen(o.name, "rate", v)));
+                    else L.push(info("monitor", "Refresh rate", o.rate + " Hz"));
+                    L.push(pick("Scale", "Makes text and apps bigger", [["1", "100%"], ["1.25", "125%"], ["1.5", "150%"], ["1.75", "175%"], ["2", "200%"], ["2.5", "250%"], ["3", "300%"]],
+                        () => String(o.scale), (v) => Sys.screen(o.name, "scale", v)));
+                    L.push(seg("Orientation", "", [["normal", "Normal"], ["left", "Left"], ["right", "Right"], ["inverted", "Upside down"]], () => o.turn, (v) => Sys.screen(o.name, "turn", v)));
+                });
                 return L;
             }],
             ["Accessibility", "person", () => [textRow("Text and app size"), animRow("Animations"), hd("Tools"),
@@ -128,7 +183,7 @@ Window {
         ["Networking", "#1fbf8f", [
             ["Wi-Fi & Internet", "wifi", () => {
                 const on = Sys.wifiOn(), wired = Sys.wired();
-                const L = [];
+                const L = [sw("Airplane mode", "Turns off Wi-Fi and Bluetooth", () => Sys.airplane(), (v) => { Sys.setAirplane(v); app.refreshNets(); })];
                 if (wired) L.push(info("link", "Cable", "Connected to " + wired));
                 L.push(sw("Wi-Fi", on ? "On" : "Off", () => Sys.wifiOn(), (v) => { Sys.setWifi(v); app.refreshNets(); }));
                 if (on) {
@@ -136,7 +191,10 @@ Window {
                     if (!app.nets.length) L.push(info("wifi", "Looking for networks", "Wait a moment"));
                     app.nets.forEach(n => L.push({ kind: "net", n: n }));
                 }
-                L.push(hd("More"), sw("Firewall", "Blocks connections from outside", storedB("fw", true), store("fw")));
+                const devs = Sys.netDevices();
+                if (devs.length) L.push(hd("Details"));
+                devs.forEach(d => L.push(info(d.type === "wifi" ? "wifi" : "link", (d.type === "wifi" ? "Wi-Fi" : d.type === "ethernet" ? "Cable" : d.type) + " · " + d.dev,
+                    d.state.replace(/ \(.*\)/, "") + (d.con ? " · " + d.con : "") + (d.ip ? " · " + d.ip : ""))));
                 return L;
             }],
             ["Push Notifications", "antenna", () => [sw("Push notifications", "Lets apps wake up when a message comes", storedB("push", true), store("push"))]]]],
@@ -203,7 +261,8 @@ Window {
             ["Date & Time", "clock", () => [{ kind: "time" },
                 seg("Clock", "", [["on", "24 hours"], ["off", "12 hours"]], () => Sys.conf("Clock", "h24", "on"), (v) => Sys.setConf("Clock", "h24", v)),
                 sw("Set the time from the internet", "", () => Sys.ntp(), (v) => Sys.setNtp(v)),
-                info("globe", "Time zone", Sys.timezone().replace(/_/g, " ") || "Unknown")]],
+                pick("Time zone", "", (app.zones.indexOf(Sys.timezone()) < 0 && Sys.timezone() ? [Sys.timezone()] : []).concat(app.zones).map(z => [z, z.replace(/_/g, " ").replace("/", " / ")]),
+                    () => Sys.timezone(), (v) => Sys.setTimezone(v))]],
             ["Day-Night Cycle", "contrast", () => [sw("Change the theme by itself", "Goes by the clock", () => Sys.conf("Look", "auto", "false") === "true", (v) => Sys.setConf("Look", "auto", v)),
                 seg("Light starts at", "", [["6", "06:00"], ["7", "07:00"], ["8", "08:00"]], () => Sys.conf("Look", "lightAt", "7"), (v) => Sys.setConf("Look", "lightAt", v)),
                 seg("Dark starts at", "", [["18", "18:00"], ["19", "19:00"], ["20", "20:00"], ["21", "21:00"]], () => Sys.conf("Look", "darkAt", "19"), (v) => Sys.setConf("Look", "darkAt", v)),
@@ -212,13 +271,27 @@ Window {
             ["About this System", "info", () => { const a = Sys.about(); return [{ kind: "about" }, info("monitor", "System", a.os), info("layers", "Desktop", "Dotos Desktop " + (Sys.read("/usr/share/dotos/version").trim() || a.plasma)),
                 info("cpu", "Processor", a.cpu + " (" + a.cores + " cores)"), info("sliders", "Memory", a.memory), info("tv", "Graphics", a.gpu),
                 info("disc", "Disk", a.disk + ", " + a.free + " free"), info("terminal", "Kernel", a.kernel), info("bag", "Apps", "DotBase apps, Surf and Raven, plus Snap and Flatpak apps from Store")]; }],
-            ["Driver Manager", "cpu", () => { const a = Sys.about(); return [info("tv", "Graphics", a.gpu), sw("Offer drivers from the maker", "NVIDIA cards often need this", storedB("drv", true), store("drv"))]; }],
+            ["Driver Manager", "cpu", () => {
+                const a = Sys.about(), nv = /nvidia/i.test(a.gpu), has = Sys.run(["sh", "-c", "dpkg-query -W -f '${Status}' nvidia-driver 2>/dev/null"]).indexOf("installed") >= 0;
+                const L = [info("tv", "Graphics", a.gpu), info("cpu", "Wi-Fi, Bluetooth, sound and graphics firmware", "Comes with Dotos: Intel, AMD, NVIDIA, Realtek, MediaTek, Broadcom, Qualcomm and more")];
+                if (nv) L.push(has ? info("check", "NVIDIA driver", "Installed")
+                    : go("download", "NVIDIA driver", "The driver from NVIDIA, for games and full speed. Needs the internet; restart afterwards", "Install",
+                        () => Sys.start(["dotos-terminal", "-e", "pkexec sh -c 'apt-get update && apt-get install -y linux-headers-amd64 nvidia-driver firmware-nvidia-graphics'; echo; echo 'Restart the computer to use it.'; read -p 'Press Enter to close' x"])));
+                else L.push(info("check", "Drivers", "Everything this computer needs is already in Dotos"));
+                return L;
+            }],
             ["Power Management", "battery", () => {
                 const L = [];
                 if (Sys.powerProfile()) L.push(seg("Power mode", "", [["balanced", "Balanced"], ["power-saver", "Save power"], ["performance", "Fast"]], () => Sys.powerProfile(), (v) => Sys.setPowerProfile(v)));
                 L.push(seg("Sleep after", "", [["900", "15 min"], ["1800", "30 min"], ["0", "Never"]],
                     () => kr("powerdevilrc", "AC/SuspendAndShutdown", "AutoSuspendAction", "1") === "0" ? "0" : kr("powerdevilrc", "AC/SuspendAndShutdown", "AutoSuspendIdleTimeoutSec", "900"),
                     (v) => { kw("powerdevilrc", "AC/SuspendAndShutdown", "AutoSuspendAction", v === "0" ? 0 : 1); if (v !== "0") kw("powerdevilrc", "AC/SuspendAndShutdown", "AutoSuspendIdleTimeoutSec", v); }));
+                L.push(seg("Turn the screen off after", "", [["300", "5 min"], ["600", "10 min"], ["1800", "30 min"], ["0", "Never"]],
+                    () => kr("powerdevilrc", "AC/Display", "TurnOffDisplayWhenIdle", "true") === "false" ? "0" : kr("powerdevilrc", "AC/Display", "TurnOffDisplayIdleTimeoutSec", "600"),
+                    (v) => { kw("powerdevilrc", "AC/Display", "TurnOffDisplayWhenIdle", v !== "0"); if (v !== "0") kw("powerdevilrc", "AC/Display", "TurnOffDisplayIdleTimeoutSec", v); }));
+                L.push(seg("Power button", "", [["16", "Ask"], ["1", "Sleep"], ["8", "Shut down"], ["0", "Nothing"]],
+                    () => kr("powerdevilrc", "AC/SuspendAndShutdown", "PowerButtonAction", "16"),
+                    (v) => ["AC", "Battery", "LowBattery"].forEach(g => kw("powerdevilrc", g + "/SuspendAndShutdown", "PowerButtonAction", v))));
                 if (Sys.hasBattery()) {
                     L.push(seg("When the lid closes", "", [["1", "Sleep"], ["32", "Lock"], ["0", "Do nothing"]], () => kr("powerdevilrc", "Battery/SuspendAndShutdown", "LidAction", "1"),
                         (v) => ["AC", "Battery", "LowBattery"].forEach(g => kw("powerdevilrc", g + "/SuspendAndShutdown", "LidAction", v))));
@@ -402,7 +475,7 @@ Window {
                     delegate: Loader {
                         required property var modelData
                         width: body.width
-                        sourceComponent: ({ sw: rowSw, seg: rowSeg, rng: rowRng, info: rowInfo, go: rowGo, h: rowH, walls: rowWalls, dots: rowDots, font: rowFont,
+                        sourceComponent: ({ sw: rowSw, seg: rowSeg, pick: rowPick, rng: rowRng, info: rowInfo, go: rowGo, h: rowH, walls: rowWalls, dots: rowDots, font: rowFont,
                                             ctl: rowCtl, time: rowTime, about: rowAbout, user: rowUser, net: rowNet })[modelData.kind] || null
                         property var r: modelData
                     }
@@ -457,6 +530,20 @@ Window {
             Caption { id: cap; x: 14; y: parent.stack ? 12 : (parent.height - height) / 2; width: parent.stack ? parent.width - 28 : parent.width - sg.width - 42; t: r.t; s: r.s }
             Seg { id: sg; x: parent.stack ? 14 : parent.width - width - 14; y: parent.stack ? cap.y + cap.height + 10 : (parent.height - height) / 2
                 options: r.o; value: { app.tick; return String(r.get()); } onPicked: (v) => { r.set(v); refresh.restart(); } }
+        }
+    }
+    Component {
+        id: rowPick
+        Card {
+            property var r: parent.r
+            readonly property string cur: { app.tick; return String(r.get()); }
+            readonly property var hit: r.o.find(o => o[0] === cur)
+            height: Math.max(58, cap.height + 20)
+            Caption { id: cap; x: 14; width: parent.width - pb.width - 42; anchors.verticalCenter: parent.verticalCenter; t: r.t; s: r.s }
+            TextBtn { id: pb; anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
+                text: (hit ? hit[1] : cur) + "  ▾"
+                onClicked: { const p = pb.mapToItem(null, 0, pb.height + 4);
+                    pickMenu.openAt(r.o.map(o => ["", o[1], () => { r.set(o[0]); refresh.restart(); }, "", { on: o[0] === cur }]), p.x, p.y); } }
         }
     }
     Component {
@@ -641,4 +728,5 @@ Window {
     // read the values again shortly after a change, so captions such as "On" / "Off" follow
     Timer { id: refresh; interval: 400; onTriggered: app.load() }
     Toast { id: toastBox }
+    PopMenu { id: pickMenu }
 }

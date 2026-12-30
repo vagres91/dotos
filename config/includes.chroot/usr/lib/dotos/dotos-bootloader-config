@@ -1,0 +1,19 @@
+#!/bin/sh
+# Installer step (takes the place of Debian's bootloader-config): puts the right GRUB packages on the
+# new system, from the copies on the Dotos USB stick, so installing needs no internet.
+# With internet it falls back to apt if a copy is missing.
+ROOT=${1:-$(mount | grep proc | grep calamares | awk '{print $3}' | sed -e "s#/proc##g")}
+[ -n "$ROOT" ] && [ -d "$ROOT" ] || { echo "no target system"; exit 1; }
+src=/usr/share/dotos/offline-debs
+if [ -d /sys/firmware/efi/efivars ]; then want="grub-efi-amd64"; else want="grub-pc"; fi
+export DEBIAN_FRONTEND=noninteractive
+mkdir -p "$ROOT/tmp/dotos-debs"
+for p in $want; do cp "$src"/${p}_*.deb "$ROOT/tmp/dotos-debs/" 2>/dev/null || true; done
+if ls "$ROOT"/tmp/dotos-debs/*.deb >/dev/null 2>&1 && chroot "$ROOT" sh -c 'dpkg -i /tmp/dotos-debs/*.deb'; then
+    echo "GRUB put on from the USB stick"
+else
+    echo "no copy on the stick, using the internet"
+    chroot "$ROOT" apt-get -y install $want cryptsetup keyutils || exit 1
+fi
+rm -rf "$ROOT/tmp/dotos-debs"
+exit 0

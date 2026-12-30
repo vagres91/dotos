@@ -2,6 +2,7 @@
 # Settings, the Dotos system settings (QML in /usr/share/dotos/settings). Changes go to the real KDE, PipeWire,
 # NetworkManager and BlueZ settings; the few that only Dotos uses live in ~/.config/dotosrc.
 import glob
+import json
 import os
 import re
 import shutil
@@ -108,29 +109,89 @@ class SettingsSys(dotapp.Sys):
         if mx:
             self._bright("setBrightnessSilent", [round(mx * v / 100)])
 
-    @pyqtSlot(result="QVariantList")
-    def outputs(self):
-        """screens from kscreen-doctor: name, scale, modes"""
-        out = sh(["kscreen-doctor", "-j"])
+    # ---- displays (kscreen-doctor: works on real screens and in virtual machines) ----
+    def _screens(self):
         try:
-            import json
-            data = json.loads(out)
+            return [o for o in json.loads(sh(["kscreen-doctor", "-j"])).get("outputs", []) if o.get("connected", True)]
         except ValueError:
             return []
+
+    @staticmethod
+    def _size(m):
+        z = m.get("size") or {}
+        return "%dx%d" % (z.get("width", 0), z.get("height", 0))
+
+    @pyqtSlot(result="QVariantList")
+    def outputs(self):
+        """connected screens: name, on, main, scale, turn, resolutions (biggest first), refresh rates of the current one"""
         L = []
-        for o in data.get("outputs", []):
-            if not o.get("enabled"):
-                continue
-            rates = sorted({round(m.get("refreshRate", 0)) for m in o.get("modes", [])}, reverse=True)
-            cur = next((m for m in o.get("modes", []) if m.get("id") == o.get("currentModeId")), {})
-            L.append({"name": o.get("name"), "scale": o.get("scale", 1), "rates": rates[:4], "rate": round(cur.get("refreshRate", 60))})
+        for o in self._screens():
+            modes = o.get("modes", [])
+            cur = next((m for m in modes if str(m.get("id")) == str(o.get("currentModeId"))), {})
+            sizes = {}
+            for m in modes:
+                sizes.setdefault(self._size(m), []).append(m)
+            res = sorted((k for k in sizes if k != "0x0"), key=lambda k: tuple(-int(x) for x in k.split("x")))
+            size = self._size(cur) if cur else (res[0] if res else "")
+            rates = sorted({round(m.get("refreshRate", 0)) for m in sizes.get(size, [])}, reverse=True)
+            pref = next((self._size(m) for m in modes if str(m.get("id")) in [str(x) for x in o.get("preferredModes", [])]), "")
+            turn = {1: "normal", 2: "left", 4: "inverted", 8: "right"}.get(o.get("rotation", 1), "normal")
+            L.append({"name": o.get("name", ""), "on": bool(o.get("enabled")), "main": o.get("priority", 1) == 1,
+                      "scale": o.get("scale", 1), "turn": turn, "res": res, "size": size, "best": pref,
+                      "rates": rates, "rate": round(cur.get("refreshRate", 60)) if cur else 60})
         return L
 
+    @pyqtSlot(str, str, str)
+    def screen(self, name, what, value):
+        """what: size (WxH), rate (Hz), scale, turn (normal/left/right/inverted), on (true/false), main"""
+        o = next((x for x in self._screens() if x.get("name") == name), None)
+        if not o or not re.fullmatch(r"[\w.-]+", name):
+            return
+        modes = o.get("modes", [])
+        cur = next((m for m in modes if str(m.get("id")) == str(o.get("currentModeId"))), {})
+        arg = None
+        if what in ("size", "rate"):
+            size = value if what == "size" else self._size(cur)
+            want = float(value) if what == "rate" else cur.get("refreshRate", 60)
+            pick = [m for m in modes if self._size(m) == size]
+            if pick:
+                m = min(pick, key=lambda m: abs(m.get("refreshRate", 0) - want))
+                arg = "output.%s.mode.%s" % (name, m.get("id"))
+        elif what == "scale" and re.fullmatch(r"[\d.]+", value):
+            arg = "output.%s.scale.%s" % (name, value)
+        elif what == "turn" and value in ("normal", "left", "right", "inverted"):
+            arg = "output.%s.rotation.%s" % (name, value)
+        elif what == "on":
+            arg = "output.%s.%s" % (name, "enable" if value == "true" else "disable")
+        elif what == "main":
+            arg = "output.%s.priority.1" % name
+        if arg:
+            sh(["kscreen-doctor", arg], timeout=15)
+
+    # ---- sound devices (PipeWire through pactl) ----
+    @pyqtSlot(str, result="QVariantList")
+    def audioDevices(self, kind):
+        """kind: sinks (speakers, headphones) or sources (microphones)"""
+        if kind not in ("sinks", "sources"):
+            return []
+        try:
+            data = json.loads(sh(["pactl", "-f", "json", "list", kind]))
+        except ValueError:
+            return []
+        default = sh(["pactl", "get-default-sink" if kind == "sinks" else "get-default-source"]).strip()
+        return [{"name": d.get("name", ""), "desc": d.get("description") or d.get("name", ""), "on": d.get("name") == default}
+                for d in data if not (kind == "sources" and (d.get("monitor_of_sink") not in (None, "n/a") or d.get("name", "").endswith(".monitor")))]
+
     @pyqtSlot(str, str)
-    def screen(self, what, value):
-        for o in self.outputs():
-            if what == "scale":
-                sh(["kscreen-doctor", "output.%s.scale.%s" % (o["name"], value)])
+    def setAudioDevice(self, kind, name):
+        sh(["pactl", "set-default-sink" if kind == "sinks" else "set-default-source", name])
+
+    @pyqtSlot()
+    def testSound(self):
+        for f in ("/usr/share/sounds/freedesktop/stereo/complete.oga", "/usr/share/sounds/ocean/stereo/complete.oga"):
+            if os.path.exists(f):
+                subprocess.Popen(["pw-play", f], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return
 
     # ---- network ----
     @pyqtSlot(result=bool)
@@ -164,6 +225,36 @@ class SettingsSys(dotapp.Sys):
 
     # ---- bluetooth ----
     @pyqtSlot(result=bool)
+    def airplane(self):
+        return self.conf("Quick", "airplane", "false") == "true" and sh(["nmcli", "radio", "wifi"]).strip() == "disabled"
+
+    @pyqtSlot(bool)
+    def setAirplane(self, on):
+        self.setConf("Quick", "airplane", "true" if on else "false")
+        sh(["nmcli", "radio", "all", "off" if on else "on"])
+        self.setBt(not on)
+
+    @pyqtSlot(result="QVariantList")
+    def netDevices(self):
+        """every network device: name, type, state, connection and IP address"""
+        L = []
+        for line in sh(["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"]).splitlines():
+            p = line.split(":")
+            if len(p) < 4 or p[1] in ("loopback", "bridge", "tun", "wifi-p2p"):
+                continue
+            ip = ""
+            for l in sh(["nmcli", "-t", "-g", "IP4.ADDRESS", "device", "show", p[0]]).splitlines():
+                ip = l.split("|")[0].strip()
+                if ip:
+                    break
+            L.append({"dev": p[0], "type": p[1], "state": p[2], "con": p[3], "ip": ip})
+        return L
+
+    @pyqtSlot(str, str)
+    def hotspot(self, ssid, password):
+        sh(["nmcli", "device", "wifi", "hotspot", "ssid", ssid, "password", password], timeout=20)
+
+    @pyqtSlot(result=bool)
     def btOn(self):
         return "Powered: yes" in sh(["bluetoothctl", "show"])
 
@@ -187,8 +278,11 @@ class SettingsSys(dotapp.Sys):
         return [str(n) for n in names] if isinstance(names, (list, tuple)) else []
 
     @pyqtSlot(str, str, "QVariant")
-    def input(self, kind, prop, value):
-        """sets a libinput property on every pointer (kind 'mouse') or touchpad (kind 'touchpad') device"""
+    def input(self, kind, prop, value, keep=True):
+        """sets a libinput property on every pointer (kind 'mouse') or touchpad (kind 'touchpad') device.
+        Kept in ~/.config/dotosrc [Input], and set again at every login (dotos-settings --apply-input)."""
+        if keep:
+            self.setConf("Input", kind + "." + prop, json.dumps(value))
         from PyQt6.QtDBus import QDBusConnection, QDBusMessage, QDBusVariant
         for n in self._kwin_devices():
             path = "/org/kde/KWin/InputDevice/" + n
@@ -279,6 +373,11 @@ class SettingsSys(dotapp.Sys):
     def timezone(self):
         return sh(["timedatectl", "show", "-p", "Timezone", "--value"]).strip() or os.environ.get("TZ", "")
 
+    @pyqtSlot(str)
+    def setTimezone(self, zone):
+        if re.fullmatch(r"[A-Za-z_]+(/[A-Za-z_+-]+)*", zone):
+            sh(["timedatectl", "set-timezone", zone], timeout=60)
+
     @pyqtSlot(result=bool)
     def ntp(self):
         return sh(["timedatectl", "show", "-p", "NTP", "--value"]).strip() == "yes"
@@ -325,4 +424,22 @@ class SettingsSys(dotapp.Sys):
         return [l.split()[1] for l in sh(["lpstat", "-p"]).splitlines() if l.startswith("printer ")]
 
 
+def apply_input():
+    """at login: the mouse and touchpad settings from [Input] in ~/.config/dotosrc"""
+    from PyQt6.QtCore import QCoreApplication
+    app = QCoreApplication(sys.argv)
+    s = SettingsSys([])
+    c = dotapp.read_conf(dotapp.DOTOSRC)
+    if c.has_section("Input"):
+        for k, v in c.items("Input"):
+            kind, _, prop = k.partition(".")
+            try:
+                s.input(kind, prop, json.loads(v), False)
+            except ValueError:
+                pass
+    return 0
+
+
+if "--apply-input" in sys.argv:
+    sys.exit(apply_input())
 sys.exit(dotapp.run("Settings", "dotos-settings", "/usr/share/dotos/settings/Settings.qml", SettingsSys).exec())

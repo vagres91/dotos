@@ -25,6 +25,7 @@ plasma-pa
 powerdevil
 bluedevil
 kscreen
+libkscreen-bin
 polkit-kde-agent-1
 xdg-desktop-portal-kde
 xdg-user-dirs
@@ -51,8 +52,13 @@ exfatprogs
 
 # Sound, network, Bluetooth
 pipewire-audio
+# Settings > Sound: choose speakers and microphone, test sound
+pulseaudio-utils
+sound-theme-freedesktop
 wireplumber
 network-manager
+# Wi-Fi in the live system and the installer, also without a cable
+rfkill
 wpasupplicant
 bluez
 
@@ -90,6 +96,15 @@ firmware-mediatek
 firmware-nvidia-graphics
 intel-microcode
 amd64-microcode
+firmware-intel-misc
+firmware-cirrus
+firmware-libertas
+firmware-ti-connectivity
+firmware-qcom-soc
+bluez-firmware
+mesa-vulkan-drivers
+# tells Settings > Driver Manager which NVIDIA driver fits
+nvidia-detect
 
 # Dotos desktop parts (top bar, Core, dock, login)
 milou

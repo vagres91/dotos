@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Dotos mouse and touchpad settings
+Exec=dotos-settings --apply-input
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

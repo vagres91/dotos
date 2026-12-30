@@ -114,6 +114,25 @@ CONF
 fi
 # Dotos fits in about 10 GB, so a 20 GB disk is enough (Debian asks for more)
 [ -f /etc/calamares/modules/welcome.conf ] && sed -i -E 's/^( *requiredStorage:).*/\1 12/' /etc/calamares/modules/welcome.conf || true
+# Installing needs no internet: everything GRUB needs is on the stick. The parts that do not clash
+# are installed in the live system (so the copied system has them); grub-pc and grub-efi-amd64
+# themselves (they clash) wait as .deb files for dotos-bootloader-config.
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed grub2-common cryptsetup keyutils efibootmgr os-prober
+mkdir -p /usr/share/dotos/offline-debs
+(cd /usr/share/dotos/offline-debs && apt-get download grub-pc grub-efi-amd64)
+ls /usr/share/dotos/offline-debs/grub-pc_*.deb /usr/share/dotos/offline-debs/grub-efi-amd64_*.deb
+if [ -e /usr/sbin/bootloader-config ]; then
+    dpkg-divert --local --rename --divert /usr/sbin/bootloader-config.debian --add /usr/sbin/bootloader-config
+    ln -sf /usr/lib/dotos/dotos-bootloader-config /usr/sbin/bootloader-config
+fi
+for f in $(grep -rl 'bootloader-config' /etc/calamares 2>/dev/null); do
+    sed -i -E 's#"(/usr/sbin/)?bootloader-config"#"/usr/lib/dotos/dotos-bootloader-config ${ROOT}"#' "$f"
+    grep -q dotos-bootloader-config "$f" && echo "installer uses dotos-bootloader-config: $f"
+done
+# no apt-get update or upgrade during the install (that is what needed the internet)
+for f in /etc/calamares/modules/packages.conf; do
+    [ -f "$f" ] && sed -i -E -e 's/^( *update_db:).*/\1 false/' -e 's/^( *update_system:).*/\1 false/' "$f" || true
+done
 # The installer's name is "Install Dotos" everywhere (menu bar, window list)
 for f in /usr/share/applications/*calamares*.desktop /usr/share/applications/install-debian.desktop; do
     [ -f "$f" ] && sed -i -E -e 's/^Name(\[[^]]*\])?=.*/Name\1=Install Dotos/' -e 's/^GenericName(\[[^]]*\])?=.*/GenericName\1=Install Dotos/' -e 's/^Comment(\[[^]]*\])?=.*/Comment\1=Put Dotos on this computer/' "$f" || true
