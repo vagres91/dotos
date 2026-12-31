@@ -4,7 +4,6 @@
 #   config/apps.txt                                what went in (repo, tag, file), for the release notes
 #   config/includes.chroot/usr/share/dotos/github-apps.json
 #                                                  the same list for dotos-update on installed computers
-#   config/includes.chroot/root/raven-api/         Raven's server source of that release (the hook builds it)
 # Set GITHUB_TOKEN to avoid GitHub's limit for anonymous requests.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -34,11 +33,6 @@ while IFS='|' read -r app repo rx old; do
   echo "$app $repo $tag $name" >> config/apps.txt
   [ "$json" = "[" ] || json+=","
   json+=$(jq -nc --arg app "$app" --arg pkg "$pkg" --arg repo "$repo" --arg rx "$rx" '{app: $app, package: $pkg, repo: $repo, asset: $rx}')
-  if [ "$app" = Raven ]; then
-    rm -rf config/includes.chroot/root/raven-api && mkdir -p config/includes.chroot/root/raven-api
-    curl -fsSL --retry 4 -H "User-Agent: dotos-build" "https://codeload.github.com/$repo/tar.gz/refs/tags/$tag" |
-      tar -xz -C config/includes.chroot/root/raven-api --strip-components=2 --wildcards '*/api/*'
-  fi
 done <<'APPS'
 DotBase|vagres91/Dotbase|^DotBase_.*_amd64\.deb$|dot-base_*.deb DotBase_*.deb
 Surf|vagres91/db-surf|^db-surf_.*_amd64\.deb$|db-surf_*.deb

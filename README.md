@@ -26,7 +26,7 @@ Every morning a new ISO is also built by itself when DotBase, Surf or Raven has 
 
 ## Updates on installed computers
 - `dotos-update` (daily) installs the newest `dotos-desktop` and the newest DotBase, Surf and Raven releases.
-- System fixes, .NET (for Raven) and, once it is set up, our own apt repository update through apt by themselves.
+- System fixes and, once it is set up, our own apt repository update through apt by themselves.
 
 ## Our apt repository
 Release `apt` of this repo is an apt repository with `dotos`, `dotos-desktop`, DotBase, Surf and Raven.

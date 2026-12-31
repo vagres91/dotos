@@ -38,7 +38,7 @@ for a in "surf db-surf" "raven raven"; do
   say "SHOT $n"; sleep 4
   pkill -x $bin; sleep 2
 done
-say "VERSIONS: $(dpkg-query -W -f '${Package} ${Version}, ' dotos dotos-desktop dot-base db-surf raven dotnet-sdk-10.0 2>&1)"
+say "VERSIONS: $(dpkg-query -W -f '${Package} ${Version}, ' dotos dotos-desktop dot-base db-surf raven 2>&1)"
 say "NAME: $(lsb_release -ds 2>&1) | $(hostname) | $(head -1 /etc/issue)"
 say "FASTFETCH: $(fastfetch --pipe 2>&1 | head -6 | tr '\n' '|')"
 # The built-in Dotos apps

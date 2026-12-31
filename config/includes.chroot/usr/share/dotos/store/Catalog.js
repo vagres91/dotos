@@ -71,6 +71,6 @@ var SYS = { n: "Dotos system", d: "Security fixes and system files", k: "#6b7285
 // the DotBase apps by registry id, with their colour and icon (like the dock)
 var OWN = {
     dotbase: ["#9a9fb0", "layers"], edu: ["#2f93d6", "edu"], music: ["#ff5b37", "music"], tv: ["#8b4af0", "tv"], media: ["#19c0e6", "photos"],
-    star: ["#5d67ee", "star"], link: ["#6a2ae0", "link"], iptv: ["#e5242f", "antenna"], pdev: ["#f2b01e", "fileText"], surf: ["#1fbf8f", "waves"],
+    star: ["#5d67ee", "star"], link: ["#6a2ae0", "link"], iptv: ["#e5242f", "antenna"], pdev: ["#f2b01e", "fileText"], surf: ["#1fbf8f", "waves"], raven: ["#e86666", "bell"],
     "dbmusic-tv": ["#ff5b37", "music"], "dotkick-tv": ["#1fbf8f", "trophy"]
 };

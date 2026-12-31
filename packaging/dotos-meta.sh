@@ -17,7 +17,7 @@ Maintainer: Dotos <dotos@localhost>
 Section: metapackages
 Priority: optional
 Depends: dotos-desktop, $apps, lsb-release, fastfetch
-Recommends: dotnet-sdk-10.0, efibootmgr, flatpak, snapd
+Recommends: efibootmgr, flatpak, snapd
 Description: Dotos
  The Dotos system: the Dotos desktop and built-in apps, with DotBase,
  Surf and Raven.

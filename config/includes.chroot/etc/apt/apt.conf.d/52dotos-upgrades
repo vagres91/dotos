@@ -4,7 +4,7 @@ Unattended-Upgrade::Origins-Pattern {
         "origin=Debian,codename=${distro_codename}-updates";
         "origin=Debian,codename=${distro_codename},label=Debian-Security";
         "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";
-        // our own packages (dotos, dotos-desktop, DotBase, Surf, Raven) and .NET for Raven
+        // our own packages (dotos, dotos-desktop, DotBase, Surf, Raven); .NET stays here for computers installed before Raven 1.0.2
         "origin=Dotos,label=Dotos";
         "origin=microsoft-debian-trixie-prod trixie";
 };
