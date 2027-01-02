@@ -1,0 +1,79 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI QEMU DVD-ROM QM00005 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x2,0xFFFF,0x0)
+BdsDxe: starting Boot0001 "UEFI QEMU DVD-ROM QM00005 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x2,0xFFFF,0x0)
+BEGIN Dotos 0.3 kernel 6.12.124+deb13-amd64 session wayland
+FAILED UNITS: 
+SNAP: snap    2.68.3-3+deb13u1+b7;snapd   2.68.3-3+deb13u1+b7;series  16;dotos   0.3;kernel  6.12.124+deb13-amd64;
+FLATPAK: flathub	https://dl.flathub.org/repo/;
+MEM: Mem:            5925        1489        3692         142        1112        4435
+BOOT: Startup finished in 3.464s (kernel) + 11.745s (userspace) = 15.209s 
+FONT: DMSans-Regular.ttf: "DM Sans" "Regular"
+SOUND:  ├─ Sinks:; │  *   52. Built-in Audio Analog Stereo        [vol: 0.40]; │  ; ├─ Sources:;--; ├─ Sinks:; │  ; ├─ Sources:; │  ;
+DECORATION: /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/packagestructure/kwin_aurorae.so /usr/lib/x86_64-linux-gnu/qt6/plugins/org.kde.kdecoration3/org.kde.kwin.aurorae.so /usr/lib/x86_64-linux-gnu/qt6/plugins/org.kde.kdecoration3.kcm/kcm_auroraedecoration.so /usr/share/aurorae /usr/share/knsrcfiles/aurorae.knsrc 
+SIZES: 305155 firmware-qcom-soc;186162 libqt6webenginecore6;126696 libllvm19;116497 libreoffice-core-nogui;115120 raven;114123 firmware-iwlwifi;109223 linux-image-6.12.124+deb13-amd64;97521 libwebkit2gtk-4.1-0;97239 firmware-atheros;91908 firmware-amd-graphics;81104 mesa-vulkan-drivers;71718 snapd;64591 firmware-nvidia-graphics;59719 kf6-breeze-icon-theme;57308 libqt6webengine6-data;49154 git;47368 libreoffice-common;46319 firmware-mediatek;43166 libdnnl3.6;42551 fonts-noto-core;42210 breeze-wallpaper;41615 mesa-libgallium;39769 dot-base;37371 libicu76;35145 plasma-workspace-data;
+PLASMA CPU: 
+PLASMA LOG: Jan 02 10:57:32 dotos sudo[2190]: pam_unix(sudo:session): session closed for user root|Jan 02 10:57:32 dotos sudo[2199]:    dotos : TTY=pts/0 ; PWD=/home/dotos ; USER=root ; COMMAND=/usr/bin/tee /dev/ttyS0|Jan 02 10:57:32 dotos sudo[2199]: pam_unix(sudo:session): session opened for user root(uid=0) by dotos(uid=1000)|Jan 02 10:57:32 dotos sudo[2199]: pam_unix(sudo:session): session closed for user root|Jan 02 10:57:32 dotos sudo[2209]:    dotos : TTY=pts/0 ; PWD=/home/dotos ; USER=root ; COMMAND=/usr/bin/tee /dev/ttyS0|Jan 02 10:57:32 dotos sudo[2209]: pam_unix(sudo:session): session opened for user root(uid=0) by dotos(uid=1000)|Jan 02 10:57:32 dotos sudo[2209]: pam_unix(sudo:session): session closed for user root|Jan 02 10:57:38 dotos sudo[2220]:    dotos : TTY=pts/0 ; PWD=/home/dotos ; USER=root ; COMMAND=/usr/bin/tee /dev/ttyS0|Jan 02 10:57:38 dotos sudo[2220]: pam_unix(sudo:session): session opened for user root(uid=0) by dotos(uid=1000)|Jan 02 10:57:38 dotos sudo[2220]: pam_unix(sudo:session): session closed for user root|
+XDG: shell=/home/dotos/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/snapd/desktop plasma=XDG_DATA_DIRS=/home/dotos/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/snapd/desktop
+DOCK LOG: Jan 02 10:56:42 dotos plasmashell[1629]: qml: dotos dock: rows=4 ready=true launchers=applications:db-surf.desktop;applications:dotbase-music.desktop;applications:dotbase-store.desktop;applications:dotos-files.desktop config=applications:db-surf.desktop,applications:dotbase-music.desktop,applications:dotbase-store.desktop,applications:dotos-files.desktop size=74x1019 dock=276|
+PANELS:    string "top len=1829 min=1829 max=1829 w=org.dotos.topbar,org.kde.plasma.appmenu,org.kde.plasma.panelspacer,org.dotos.core,org.kde.plasma.systemtray,org.dotos.clock; left len=338 min=1029 max=1029 w=org.dotos.dock; "
+DOCK PINS: 
+SHORTCUTS: [services][dotos-shot.desktop];Area=;Full=;
+KSERVICE: /home/dotos/.cache/ksycoca6_en_KoDvl4ew_4uYbD6B2azgvEzzCqA=  0
+APP edu running
+SHOT edu
+APP music running
+SHOT music
+APP tv running
+SHOT tv
+APP media running
+SHOT media
+APP star running
+SHOT star
+APP link running
+SHOT link
+APP iptv running
+SHOT iptv
+APP pdev running
+SHOT pdev
+APP surf running
+SHOT surf
+APP raven running
+SHOT raven
+VERSIONS: db-surf 0.6.2, dot-base 5.2.0, dotos 0.3.20270102.1041, dotos-desktop 0.3.20270102.1041, raven 1.0.2, 
+NAME: Dotos 0.3 | dotos | Dotos 0.3 \n \l
+FASTFETCH: |      ▄▄██████▄▄|    ▄██▀▀    ▀▀██▄|   ██▀          ▀██|  ██      ▄██▄      ██|  ██      ▀██▀      ██|
+APP files running
+SHOT files
+LOG files: libEGL warning: egl: failed to create dri2 screen|libEGL warning: egl: failed to create dri2 screen|
+APP terminal running
+SHOT terminal
+LOG terminal: libEGL warning: egl: failed to create dri2 screen|libEGL warning: egl: failed to create dri2 screen|
+APP settings running
+SHOT settings
+LOG settings: libEGL warning: egl: failed to create dri2 screen|libEGL warning: egl: failed to create dri2 screen|
+APP code running
+SHOT code
+LOG code: libEGL warning: egl: failed to create dri2 screen|libEGL warning: egl: failed to create dri2 screen|
+APP photos running
+SHOT photos
+LOG photos: libEGL warning: egl: failed to create dri2 screen|libEGL warning: egl: failed to create dri2 screen|
+APP shot running
+SHOT shot
+LOG shot: libEGL warning: egl: failed to create dri2 screen|libEGL warning: egl: failed to create dri2 screen|
+APP store running
+SHOT store
+LOG store: libEGL warning: egl: failed to create dri2 screen|libEGL warning: egl: failed to create dri2 screen|
+APP writer running
+SHOT writer
+LOG writer: libEGL warning: egl: failed to create dri2 screen|libEGL warning: egl: failed to create dri2 screen|
+APP sheets running
+SHOT sheets
+LOG sheets: libEGL warning: egl: failed to create dri2 screen|libEGL warning: egl: failed to create dri2 screen|
+APP slides running
+SHOT slides
+LOG slides: libEGL warning: egl: failed to create dri2 screen|libEGL warning: egl: failed to create dri2 screen|
+APP pdf running
+SHOT pdf
+LOG pdf: libEGL warning: egl: failed to create dri2 screen|libEGL warning: egl: failed to create dri2 screen|
+PLASMA LOG AFTER: Jan 02 10:56:26 dotos ksplashqml[1511]: libEGL warning: egl: failed to create dri2 screen|Jan 02 10:56:26 dotos ksplashqml[1511]: libEGL warning: egl: failed to create dri2 screen|
+JOURNAL: Jan 02 10:56:30 dotos obexd[1884]: Unable to acquire registry: Error calling StartServiceByName for org.gnome.evolution.dataserver.Sources5: Unit evolution-source-registry.service not found.|Jan 02 10:56:30 dotos obexd[1884]: Unable to acquire registry: Error calling StartServiceByName for org.gnome.evolution.dataserver.Sources5: Unit evolution-source-registry.service not found.|
+END
